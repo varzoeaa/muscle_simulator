@@ -8,7 +8,10 @@ import { superiorView } from '../../data/geometry/superiorView';
 import { BenchPressScene } from '../../components/anatomy/BenchPressScene';
 import { SagittalExerciseScene } from '../../components/anatomy/SagittalExerciseScene';
 import { TransverseExerciseScene } from '../../components/anatomy/TransverseExerciseScene';
-import { GirdleExerciseScene } from '../../components/anatomy/GirdleExerciseScene';
+import { GirdleExerciseScene, withDrawnMuscles } from '../../components/anatomy/GirdleExerciseScene';
+import { GirdleSideSketch } from '../../components/anatomy/GirdleSideSketch';
+import { AnatomyViewer } from '../../components/anatomy/AnatomyViewer';
+import { lerpPose } from '../../utils/geometry';
 import { viewGeometries } from '../../data/geometry';
 import type { SceneMuscleLabel } from '../../components/anatomy/sagittalFigure';
 import { isStructureDrawn } from '../../components/anatomy/AnatomyViewer';
@@ -42,6 +45,17 @@ import { StretchComparison, StretchDosagePanel, StretchPositionPanel, emphasized
 import type { HandWidth } from '../../data/exercises/pushUpVariants';
 
 type PhaseFilter = 'all' | ExercisePhaseType;
+/** Szerepnézet: az alapnézet csak a gyakorlatban tárgyalt izomrész(eke)t emeli ki. */
+type RoleView = 'focus' | DisplayRoleType | 'all';
+const roleViewLabels: Record<RoleView, string> = {
+  focus: 'Tárgyalt rész',
+  agonist: 'Agonisták',
+  synergist: 'Szinergisták',
+  antagonist: 'Antagonisták',
+  stabilizer: 'Stabilizálók',
+  stretched: 'Nyújtott izmok',
+  all: 'Minden szerep'
+};
 
 export const phaseTypeLabels: Record<ExercisePhaseType, string> = {
   eccentric: 'Excentrikus',
@@ -138,6 +152,9 @@ function ExerciseView({
   // Fekve a medence nem fordul el.
   const stretchPos = supineStretch ? { ...stretchPosRaw, trunkRotation: false } : stretchPosRaw;
   const [phaseFilter, setPhaseFilter] = useState<PhaseFilter>('all');
+  // Közös gyakorlatnál az aktuális izom oldalán az izomhoz tartozó kiemelés érvényes.
+  const focusIds = exercise.focusByMuscle?.[focusMuscleId] ?? exercise.focusIds;
+  const [roleView, setRoleView] = useState<RoleView>(focusIds ? 'focus' : 'all');
   const showLabels = useSettingsStore((s) => s.showLabels);
   const setShowLabels = useSettingsStore((s) => s.setShowLabels);
   const { setRange, seek } = player;
@@ -159,16 +176,34 @@ function ExerciseView({
   const depth = applyRangeOfMotion(cycleDepth(exercise.phases, t), rom);
   const roles = rolesFor(exercise, phase.type);
   const anim = exercise.animation;
+  const extra = anim.kind === 'girdle' && anim.extraView?.kind === 'anatomy' ? anim.extraView : undefined;
   const drawn = (id: string) =>
-    anim.kind === 'transverse' ? isStructureDrawn(superiorView, id) : anim.kind === 'girdle' ? isStructureDrawn(viewGeometries[anim.viewId]!, id) : sagittalMuscles.includes(id);
+    anim.kind === 'transverse'
+      ? isStructureDrawn(superiorView, id)
+      : anim.kind === 'girdle'
+        ? isStructureDrawn(withDrawnMuscles(viewGeometries[anim.viewId]!, anim.drawnMuscleIds), id) || (!!extra && isStructureDrawn(withDrawnMuscles(viewGeometries[extra.viewId]!, extra.drawnMuscleIds), id))
+        : sagittalMuscles.includes(id);
   // A gyakorlat célizma (pl. nagy vagy kis mellizom) – a fejléc-címke ennek a szerepét mutatja.
-  const target = Object.values(exercise.phaseRoles ?? {}).some((rs) => rs.some((r) => r.structureIds.includes(focusMuscleId)))
+  const target = focusIds?.[0] ?? (Object.values(exercise.phaseRoles ?? {}).some((rs) => rs.some((r) => r.structureIds.includes(focusMuscleId)))
     ? focusMuscleId
-    : (exercise.muscleIds[0] ?? 'muscle-pectoralis-major');
+    : (exercise.muscleIds[0] ?? 'muscle-pectoralis-major'));
   const sceneLabels = sceneMuscleLabels(roles);
-  const roleMap = useMemo(() => transverseRoleMap(roles), [roles]);
+  // Szerepnézet: alapból csak a tárgyalt izomrész(ek), a többi szerep választható.
+  const shownRoles = useMemo(
+    () =>
+      roleView === 'all'
+        ? roles
+        : roleView === 'focus'
+          ? roles.filter((r) => r.structureIds.some((id) => focusIds?.includes(id))).map((r) => ({ ...r, structureIds: r.structureIds.filter((id) => focusIds!.includes(id)) }))
+          : roles.filter((r) => r.role === roleView),
+    [roles, roleView, focusIds]
+  );
+  const roleMap = useMemo(() => transverseRoleMap(shownRoles), [shownRoles]);
+  const shownIds = new Set(shownRoles.flatMap((r) => r.structureIds));
   const pecRole = roles.find((r) => r.structureIds.includes(target));
   const agonists = [...new Set(roles.filter((r) => r.role === 'agonist').flatMap((r) => r.structureIds))];
+  // Kiemelési módban a fejléc-címke csak a kiemelt agonistákat sorolja (a teljes lista a szerepnézetekben és a táblázatban).
+  const badgeAgonists = focusIds ? agonists.filter((id) => shownIds.has(id)) : agonists;
   const presentRoles = displayRolesIn(exercise);
   const hidden = hiddenRoles(roles, drawn);
   const phaseText = `${phase.name}${pecRole ? `, ${structureName(target).hu.toLowerCase()}: ${lengthText[pecRole.lengthChange].text}` : ''}`;
@@ -222,7 +257,7 @@ function ExerciseView({
             animation={anim}
             depth={depth}
             roleMap={roleMap}
-            activeIds={player.state.playing && pecRole?.role !== 'stretched' ? agonists : []}
+            activeIds={player.state.playing && pecRole?.role !== 'stretched' ? agonists.filter((id) => shownIds.has(id)) : []}
             showLabels={showLabels}
             ariaLabel={`${exercise.name.hu} – ${phaseText}`}
           />
@@ -263,10 +298,10 @@ function ExerciseView({
             </span>
           )}
           {showLabels && loadText(exercise, load) && <span className="rounded-lg bg-surface/90 px-2 py-1 text-ink ring-1 ring-line">{loadText(exercise, load)}</span>}
-          {agonists.length > 0 && (
+          {badgeAgonists.length > 0 && (
             <span className="rounded-lg bg-surface/90 px-2 py-1 text-ink ring-1 ring-line">
               <b style={{ color: 'var(--an-agonist)' }}>AG</b> {phase.type === 'eccentric' ? '(fékez): ' : phase.type === 'isometric' ? '(tart): ' : '(mozgat): '}
-              {agonists.map((id) => structureName(id).hu).join(', ')}
+              {badgeAgonists.map((id) => structureName(id).hu).join(', ')}
             </span>
           )}
         </div>
@@ -280,8 +315,43 @@ function ExerciseView({
         </div>
       </div>
 
+      {anim.kind === 'girdle' && anim.extraView && (
+        <figure className="flex flex-col gap-1">
+          <div className="h-[38vh] min-h-[260px] overflow-hidden rounded-2xl bg-canvas">
+            {anim.extraView.kind === 'side-sketch' ? (
+              <GirdleSideSketch preset={anim.extraView.preset} depth={depth} showLabels={showLabels} ariaLabel={`${exercise.name.hu} – ${anim.extraView.title}, ${phaseText}`} />
+            ) : (
+              <AnatomyViewer
+                geometry={withDrawnMuscles(viewGeometries[anim.extraView.viewId]!, anim.extraView.drawnMuscleIds)}
+                pose={lerpPose(anim.extraView.startPose, anim.extraView.endPose, depth)}
+                roleMap={roleMap}
+                activeIds={player.state.playing ? agonists.filter((id) => shownIds.has(id)) : []}
+                hideLabels={!showLabels}
+                viewBoxOverride={anim.extraView.viewBox}
+                ariaLabel={`${exercise.name.hu} – ${anim.extraView.title}, ${phaseText}`}
+              />
+            )}
+          </div>
+          <figcaption className="text-xs text-ink-2">
+            <b className="text-ink">{anim.extraView.title}</b> · {anim.extraView.note}
+          </figcaption>
+        </figure>
+      )}
+
       <Panel>
         <div className="flex flex-col gap-4">
+          {focusIds && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-ink-2">Kiemelés</span>
+              <Segmented<RoleView>
+                size="sm"
+                label="Szerepnézet"
+                value={roleView}
+                onChange={setRoleView}
+                options={(['focus', ...presentRoles, 'all'] as RoleView[]).map((v) => ({ value: v, label: v === 'focus' ? `${roleViewLabels.focus}: ${focusIds!.map((id) => structureName(id).hu.toLowerCase()).join(', ')}` : roleViewLabels[v] }))}
+              />
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-ink-2">Szakasz</span>
             <Segmented<PhaseFilter>
@@ -491,6 +561,18 @@ function ExerciseView({
             <PhaseRoles exercise={exercise} current={phase.type} />
           </Panel>
         )}
+        {exercise.variants && (
+          <Panel className="lg:col-span-2" title="Változatok összehasonlítása">
+            <div className="grid gap-3 md:grid-cols-2">
+              {exercise.variants.map((v) => (
+                <section key={v.name} className="rounded-xl bg-bg-2/40 p-2.5">
+                  <h3 className="mb-1 text-sm font-semibold text-ink">{v.name}</h3>
+                  <ClaimList claims={v.claims} />
+                </section>
+              ))}
+            </div>
+          </Panel>
+        )}
         <Panel title="Gyakori kivitelezési hibák">
           <BulletList items={exercise.commonMistakes} />
         </Panel>
@@ -597,7 +679,11 @@ function disclaimerText(exercise: Exercise): string {
           (a.preset === 'push-up' ? 'Zárt lánc: a kéz és a lábujj a talajon rögzített, a test e két pont között billen. ' : 'Ülő helyzet, rögzített háttámla. ') +
           'Nem erő- vagy EMG-szimuláció.';
   if (a.kind === 'girdle')
-    return 'Egyszerűsített 2D vállöv-modell: a kulcscsont és a lapocka egy-egy ízület körül fordul, a lapocka mellkasfalon való csúszása és a forgástengely vándorlása nincs ábrázolva. A szögek szemléltetők. Nem erő- vagy EMG-szimuláció.';
+    return (
+      'Egyszerűsített 2D vállöv-modell: a kulcscsont és a lapocka egy-egy ízület körül fordul, a lapocka mellkasfalon való csúszása és a forgástengely vándorlása nincs ábrázolva. A szögek szemléltetők. ' +
+      (a.extraView?.kind === 'side-sketch' ? 'Az oldalnézeti vázlat sematikus: a szögek, a pálya és a támasz dőlése szemléltető közelítés. ' : '') +
+      'Nem erő- vagy EMG-szimuláció.'
+    );
   return 'Egyszerűsített 2D felülnézet: a vállízület horizontális távolítása és közelítése nyújtott karral (a valóságban enyhén hajlított könyökkel). A lapocka mozgása és a test helyzete a térben nincs ábrázolva. Nem erő- vagy EMG-szimuláció.';
 }
 

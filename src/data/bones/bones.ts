@@ -53,6 +53,7 @@ export const bones: Bone[] = [
   { id: 'bone-vertebral-column', kind: 'bone', name: { hu: 'Gerincoszlop (csigolya)', en: 'Vertebral column (vertebra)', la: 'Columna vertebralis' },
     landmarks: [
       { id: 'bone-spinous-processes', kind: 'bone-landmark', name: { hu: 'Tövisnyúlványok', en: 'Spinous processes', la: 'Processus spinosi' } },
+      { id: 'bone-cervical-transverse-processes', kind: 'bone-landmark', name: { hu: 'A felső nyaki csigolyák harántnyúlványai (C1–C4)', en: 'Transverse processes of the upper cervical vertebrae (C1–C4)', la: 'Processus transversi (C1–C4)' } },
       { id: 'ligament-nuchae', kind: 'bone-landmark', name: { hu: 'Tarkószalag', en: 'Nuchal ligament', la: 'Ligamentum nuchae' } },
       { id: 'ligament-supraspinous', kind: 'bone-landmark', name: { hu: 'Tövisnyúlvány feletti szalag', en: 'Supraspinous ligament', la: 'Ligamentum supraspinale' } }
     ]

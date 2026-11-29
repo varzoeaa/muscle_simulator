@@ -4,9 +4,11 @@ import { pmExtraFlashcards, pmExtraQuestions } from './pectoralisMajorExtra';
 import { pmiFlashcards, pmiQuestions } from './pectoralisMinor';
 import { subFlashcards, subQuestions } from './subclavius';
 import { saFlashcards, saQuestions } from './serratusAnterior';
+import { trFlashcards, trQuestions } from './trapezius';
+import { lsFlashcards, lsQuestions } from './levatorScapulae';
 
-export const questions = [...pmQuestions, ...pmExtraQuestions, ...pmiQuestions, ...subQuestions, ...saQuestions];
-export const flashcards = [...pmFlashcards, ...pmExtraFlashcards, ...pmiFlashcards, ...subFlashcards, ...saFlashcards];
+export const questions = [...pmQuestions, ...pmExtraQuestions, ...pmiQuestions, ...subQuestions, ...saQuestions, ...trQuestions, ...lsQuestions];
+export const flashcards = [...pmFlashcards, ...pmExtraFlashcards, ...pmiFlashcards, ...subFlashcards, ...saFlashcards, ...trFlashcards, ...lsFlashcards];
 
 export const questionsForMuscle = (muscleId: string) => questions.filter((q) => q.muscleId === muscleId);
 export const flashcardsForMuscle = (muscleId: string) => flashcards.filter((f) => f.muscleId === muscleId);

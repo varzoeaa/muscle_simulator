@@ -194,6 +194,8 @@ export const lateralGirdleView: ViewGeometry = reframe({
 
 /** A vállcsúcs-kulcscsonti ízület hátulnézetben (a hátulnézet tükrözött: a vizsgált oldal jobbra). */
 const P_AC = { x: 440, y: 100 };
+/** A szegycsont–kulcscsonti ízület a hátulnézet tükrözött koordinátáiban (a kulcscsont mediális vége). */
+const P_SC = { x: 310, y: 92 };
 const humerusP = posteriorView.frames.find((f) => f.id === 'humerus')!;
 const forearmP = posteriorView.frames.find((f) => f.id === 'forearm')!;
 /** A lapockához kötött izompontok: a tükrözött nézetben a gerinctől (x = 300) jobbra, a lapocka felett. */
@@ -203,13 +205,24 @@ export const posteriorGirdleView: ViewGeometry = reframe({
   viewId: 'posterior-girdle',
   base: posteriorView,
   frames: [
+    /*
+     * A kulcscsont a szegycsont–kulcscsonti ízület körül fordul (pozitív `clavicleElevation`: a
+     * laterális vége felfelé), a lapocka a kulcscsonthoz kötve követi. A `girdleRetraction` a vállövet
+     * (kulcscsont + lapocka + felkar) egyszerű vízszintes eltolással a gerinc felé viszi – a valódi
+     * retrakció a szegycsont–kulcscsonti ízület körüli hátrafordulás, ami hátulról rövidülésként
+     * látszana. A kulcscsont mediális vége a csuklyásizom alatt rejtve marad.
+     */
+    { id: 'clavicle', parent: 'world', pivot: P_SC, localOrigin: P_SC, angleKey: 'clavicleElevation', angleScale: -1, translateXKey: 'girdleRetraction', translateXScale: -1 },
     // Pozitív `scapularUpwardRotation`: az alsó szög oldalra, az ízületi árok felfelé fordul (tükrözött nézet: −1).
-    { id: 'scapula', parent: 'world', pivot: P_AC, localOrigin: P_AC, angleKey: 'scapularUpwardRotation', angleScale: -1 },
+    { id: 'scapula', parent: 'clavicle', pivot: P_AC, localOrigin: P_AC, angleKey: 'scapularUpwardRotation', angleScale: -1 },
     { ...humerusP, parent: 'scapula' },
     forearmP
   ],
-  bones: { 'bone-scapula': 'scapula' },
+  bones: { 'bone-scapula': 'scapula', 'bone-clavicle': 'clavicle' },
   muscles: {
+    // A csuklyásizom felső részének kulcscsonti (és vállcsúcs melletti) vége a kulcscsonttal mozog;
+    // a tarkói és nyaki eredése a törzshöz (világhoz) kötött.
+    'muscle-trapezius-descending': (p) => (p.x >= 380 ? 'clavicle' : undefined),
     // Az elülső fűrészizom lapockai (belső széli) vége mozog, a bordai eredése nem.
     'muscle-serratus-anterior': (p) => (p.x <= 372 ? 'scapula' : undefined),
     'muscle-rhomboids': onScapulaP,
@@ -228,7 +241,9 @@ export const posteriorGirdleView: ViewGeometry = reframe({
   attachments: {
     'muscle-serratus-anterior:insertion': all('scapula'),
     'muscle-trapezius-transverse:insertion': all('scapula'),
-    'muscle-trapezius-ascending:insertion': all('scapula')
+    'muscle-trapezius-ascending:insertion': all('scapula'),
+    'muscle-trapezius-descending:insertion': all('clavicle'),
+    'muscle-levator-scapulae:insertion': all('scapula')
   },
-  joints: { 'joint-glenohumeral': 'scapula' }
+  joints: { 'joint-glenohumeral': 'scapula', 'joint-acromioclavicular': 'clavicle' }
 });

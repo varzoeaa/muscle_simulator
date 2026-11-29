@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import { Layers } from 'lucide-react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { Layers, PlayCircle } from 'lucide-react';
 import type { AnatomicalViewId, JointMovementId, LayerId, Muscle, MuscleRoleType } from '../../types';
 import { AnatomyViewer, ALL_LAYERS, matchesStructure } from '../../components/anatomy/AnatomyViewer';
 import { restPoses, viewGeometries, views } from '../../data/geometry';
-import { structureName } from '../../data/muscles';
+import { slugForMuscle, structureById, structureName } from '../../data/muscles';
+import { motionById } from '../../data/motions';
 import { jointById, movementById } from '../../data/joints/joints';
 import { nerveById } from '../../data/nerves/nerves';
 import { ClaimList, Disclaimer, EvidenceBadge, Panel, Segmented, SourceList, SourceRefs, TermBlock, TermInline, Toggle } from '../../components/ui';
@@ -24,7 +25,20 @@ export function AnatomyLab() {
   const geometry = viewGeometries[viewId]!;
   const region = muscle.regions.find((r) => r.id === selected);
   const selectedIsOther = selected !== muscle.id && !region;
-  const roleMovements = useMemo(() => [...new Set(muscle.roles.map((r) => r.movementId))], [muscle.roles]);
+  // A részletesen kidolgozott ízületi mozgások elöl, utánuk a csak szerepekkel szereplők.
+  const roleMovements = useMemo(
+    () => [...new Set([...(muscle.movementDetails ?? []).map((d) => d.movementId), ...muscle.roles.map((r) => r.movementId)])],
+    [muscle.roles, muscle.movementDetails]
+  );
+  const movementDetail = muscle.movementDetails?.find((d) => d.movementId === roleMovement);
+  // Csak létező animációra mutatunk (a mozgás saját vagy kapcsolódó mozgásként szerepel benne).
+  const motionFor = (id: JointMovementId) => muscle.motionIds.map(motionById).find((m) => !!m && (m.movementId === id || m.relatedMovementIds?.includes(id)));
+  const roleMotion = motionFor(roleMovement);
+  const regionRoles = region ? muscle.roles.filter((r) => r.structureIds.includes(region.id)) : [];
+  const showMovement = (id: JointMovementId) => {
+    setRoleMovement(id);
+    setSelected(muscle.id);
+  };
   const rolesForMovement = muscle.roles.filter((r) => r.movementId === roleMovement);
   const visibleInView = new Set(geometry.muscles.map((m) => m.structureId));
 
@@ -160,6 +174,30 @@ export function AnatomyLab() {
                 <ClaimList claims={region ? region.functions : muscle.functions} />
               </Panel>
 
+              {region && regionRoles.length > 0 && (
+                <Panel title="A rész szerepei mozgásonként" subtitle="Kattints egy mozgásra a teljes izom ízületi leírásáért és szereptáblájáért.">
+                  <ul className="flex flex-col gap-2">
+                    {regionRoles.map((r, i) => (
+                      <li key={i} className="rounded-xl bg-bg-2/50 p-2.5 text-sm">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button type="button" onClick={() => showMovement(r.movementId)} className="font-medium text-ink underline decoration-dotted underline-offset-2 hover:text-highlight">
+                            {movementById(r.movementId)?.name.hu ?? r.movementId}
+                          </button>
+                          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ color: `var(--an-${r.role})`, border: `1px solid var(--an-${r.role})` }}>
+                            {roleLabels[r.role]}
+                          </span>
+                        </div>
+                        {r.note && <p className="mt-1 text-xs text-ink-2">{r.note}</p>}
+                        <div className="mt-1 flex flex-wrap items-center gap-2">
+                          <EvidenceBadge level={r.evidence} />
+                          <SourceRefs ids={r.sourceIds} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              )}
+
               {!region &&
                 muscle.functionSections?.map((sec) => (
                   <Panel key={sec.title} title={sec.title}>
@@ -173,17 +211,34 @@ export function AnatomyLab() {
                     <ul className="text-sm">
                       {muscle.jointIds.map((id) => {
                         const j = jointById(id);
+                        const note = muscle.jointNotes?.[id];
                         return j ? (
-                          <li key={id} className="mb-1">
+                          <li key={id} className="mb-3 last:mb-0">
                             <TermInline term={j.name} />
-                            {muscle.jointNotes?.[id] && <span className="block text-xs text-ink-2">{muscle.jointNotes[id]}</span>}
+                            {j.movements.length > 0 && (
+                              <span className="block text-[11px] text-ink-2">Mozgások: {j.movements.map((m) => movementById(m)?.name.hu ?? m).join(', ')}</span>
+                            )}
+                            {typeof note === 'string' && <span className="block text-xs text-ink-2">{note}</span>}
+                            {Array.isArray(note) && (
+                              <div className="mt-1">
+                                <ClaimList claims={note} />
+                              </div>
+                            )}
                           </li>
                         ) : null;
                       })}
                     </ul>
                   </Panel>
 
-                  <Panel className="lg:col-span-2" title="Szerepek mozgásonként" subtitle="Az agonista, antagonista és szinergista szerep mindig egy konkrét mozgáshoz tartozik.">
+                  <Panel
+                    className="lg:col-span-2"
+                    title={muscle.movementDetails?.length ? 'Ízületi mozgások és szerepek' : 'Szerepek mozgásonként'}
+                    subtitle={
+                      muscle.movementDetails?.length
+                        ? 'Mi mozog, mihez képest, melyik rész járul hozzá – és az izmok szerepe az adott mozgásban.'
+                        : 'Az agonista, antagonista és szinergista szerep mindig egy konkrét mozgáshoz tartozik.'
+                    }
+                  >
                     <label className="mb-2 flex flex-col gap-1 text-xs text-ink-2">
                       Mozgás
                       <select value={roleMovement} onChange={(e) => setRoleMovement(e.target.value as JointMovementId)} className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink">
@@ -194,6 +249,15 @@ export function AnatomyLab() {
                         ))}
                       </select>
                     </label>
+                    {roleMotion && (
+                      <Link
+                        to={`/izom/${slugForMuscle(muscle.id)}/biomechanika?mozgas=${roleMotion.id}`}
+                        className="mb-3 inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-sm text-accent-2 hover:bg-bg-2"
+                      >
+                        <PlayCircle size={16} /> Animáció a Biomechanika modulban: {roleMotion.name.hu}
+                      </Link>
+                    )}
+                    {movementDetail && <MovementDetailView detail={movementDetail} onRegion={setSelected} />}
                     <RoleTable roles={rolesForMovement} highlight={muscle.id} />
                     <div className="mt-2">
                       <RoleLegend compact />
@@ -229,6 +293,41 @@ export function AnatomyLab() {
   );
 }
 
+/** Egy ízületi mozgás részletes leírása: mi mozog, mihez képest, melyik ízületben, melyik rész járul hozzá. */
+function MovementDetailView({ detail, onRegion }: { detail: NonNullable<Muscle['movementDetails']>[number]; onRegion: (id: string) => void }) {
+  return (
+    <div className="mb-3 rounded-xl border border-line p-3">
+      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
+        <dt className="text-xs text-ink-2">Mi mozog</dt>
+        <dd className="text-ink">{detail.moving}</dd>
+        <dt className="text-xs text-ink-2">Mihez képest</dt>
+        <dd className="text-ink">{detail.relativeTo}</dd>
+        <dt className="text-xs text-ink-2">Ízületek</dt>
+        <dd className="text-ink">{detail.jointIds.map((id) => jointById(id)?.name.hu ?? id).join(' · ')}</dd>
+        <dt className="text-xs text-ink-2">Hozzájáruló rész</dt>
+        <dd className="flex flex-wrap gap-1.5">
+          {detail.regionIds.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onRegion(id)}
+              title="Kiemelés az ábrán és a rész adatlapja"
+              className="rounded-full border border-accent-2 px-2 py-0.5 text-xs text-highlight hover:bg-accent/20"
+            >
+              {structureName(id).hu}
+            </button>
+          ))}
+        </dd>
+        <dt className="text-xs text-ink-2">Feltételek</dt>
+        <dd className="text-ink">{detail.conditions}</dd>
+      </dl>
+      <div className="mt-2">
+        <ClaimList claims={detail.claims} />
+      </div>
+    </div>
+  );
+}
+
 function AttachmentRow({ kind, text, extent, sourceIds }: { kind: 'origin' | 'insertion'; text: { hu: string; en: string; la?: string }; extent: string; sourceIds: string[] }) {
   return (
     <div className="flex gap-2.5">
@@ -256,6 +355,15 @@ function AttachmentRow({ kind, text, extent, sourceIds }: { kind: 'origin' | 'in
   );
 }
 
+/** Más izom részénél az izom neve is (pl. „Csuklyásizom – felső (leszálló) rész”), hogy a szerepsor egyértelmű legyen. */
+function roleStructureName(id: string, ownerId?: string): string {
+  const s = structureById(id) as { kind?: string; muscleId?: string; name: { hu: string } } | undefined;
+  if (s?.kind === 'muscle-region' && s.muscleId && s.muscleId !== ownerId) {
+    return `${structureName(s.muscleId).hu} – ${s.name.hu.charAt(0).toLowerCase()}${s.name.hu.slice(1)}`;
+  }
+  return structureName(id).hu;
+}
+
 export function RoleTable({ roles, highlight }: { roles: Muscle['roles']; highlight?: string }) {
   const order: MuscleRoleType[] = ['agonist', 'synergist', 'antagonist', 'stabilizer'];
   return (
@@ -273,7 +381,7 @@ export function RoleTable({ roles, highlight }: { roles: Muscle['roles']; highli
                 <ul className="flex flex-wrap gap-1">
                   {r.structureIds.map((id) => (
                     <li key={id} className={`rounded-full border px-2 py-0.5 text-xs ${matchesStructure(id, highlight) ? 'border-accent-2 text-highlight' : 'border-line text-ink'}`}>
-                      {structureName(id).hu}
+                      {roleStructureName(id, highlight)}
                     </li>
                   ))}
                 </ul>

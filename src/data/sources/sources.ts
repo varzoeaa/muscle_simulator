@@ -112,6 +112,18 @@ export const sources: ScientificSource[] = [
     note: 'Utolsó frissítés: 2023-03-11; teljes szöveg alapján. Átvett adatok: eredés és tapadás, járulékos ideg (motoros), C3–C4 (érző, proprioceptív), vérellátás, hátsó nyakháromszög. A fejezet néhány funkcióállítását (a felkar befelé forgatása, a széles hátizom beidegzése) nem vettük át, mert más forrásokkal ellentétesek.'
   },
   {
+    id: 'statpearls-levator-scapulae',
+    kind: 'online-reference',
+    authors: 'Henry, J. P., Munakomi, S.',
+    title: 'Anatomy, Head and Neck, Levator Scapulae Muscles',
+    publisher: 'StatPearls Publishing, Treasure Island (FL) – NCBI Bookshelf NBK553120',
+    year: 2023,
+    url: 'https://www.ncbi.nlm.nih.gov/books/NBK553120/',
+    verification: 'verified-online',
+    checkedAt: '2026-11-29',
+    note: 'Utolsó frissítés: 2023-08-28; teljes szöveg alapján. Átvett adatok: eredés (C1–C4 harántnyúlványok hátsó gumói), tapadás (a lapocka belső széle a felső szög és a tövis töve között), beidegzés (lapocka háti ideg; C3–C4 a nyaki fonatból), vérellátás (lapocka háti artéria), a nyak hátsó háromszögének alja, takaró izmok, klinikai összefüggések. A fejezet szerint a lefelé rotációban a csuklyásizom leszálló rostjai is részt vesznek – ezt nem vettük át, mert a kineziológiai leírással (felső rész: felfelé rotáció) ellentétes.'
+  },
+  {
     id: 'grays-1918',
     kind: 'open-textbook',
     authors: 'Gray, H.; szerk. Lewis, W. H.',
@@ -123,7 +135,7 @@ export const sources: ScientificSource[] = [
     license: 'Közkincs (public domain)',
     verification: 'verified-online',
     checkedAt: '2026-11-28',
-    note: 'A digitalizált teljes szöveg alapján (Internet Archive). Történeti kiadás: a csuklyásizom eredése, tapadása, rostiránya, változatai, beidegzése és működése a 432–435. oldalon. A mai tankönyvi leírásokkal összevetve használjuk.'
+    note: 'A digitalizált teljes szöveg alapján (Internet Archive). Történeti kiadás: a csuklyásizom eredése, tapadása, rostiránya, változatai, beidegzése és működése a 432–435. oldalon; a lapockaemelő izom eredése, tapadása, változatai, beidegzése és működése a 435. oldalon (ellenőrizve: 2026-11-29). A mai tankönyvi leírásokkal összevetve használjuk.'
   },
   {
     id: 'lunden-2010',
@@ -385,6 +397,19 @@ export const sources: ScientificSource[] = [
     verification: 'verified-online',
     checkedAt: '2026-11-27',
     note: 'Tíz nagy intenzitású gyakorlat (30 fő) – a csuklyásizom három részének és az elülső fűrészizomnak a felszíni EMG-je; csak az absztrakt alapján hivatkozva.'
+  },
+  {
+    id: 'hardwick-2006',
+    kind: 'journal-article',
+    authors: 'Hardwick, D. H., Beebe, J. A., McDonnell, M. K., Lang, C. E.',
+    title: 'A comparison of serratus anterior muscle activation during a wall slide exercise and other traditional exercises',
+    publisher: 'Journal of Orthopaedic & Sports Physical Therapy, 36(12), 903–910',
+    year: 2006,
+    doi: '10.2519/jospt.2006.2306',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/17193867/',
+    verification: 'verified-online',
+    checkedAt: '2026-11-29',
+    note: 'Fali karcsúsztatás, fali fekvőtámasz plusz és karemelés a lapocka síkjában (20 fő) – az elülső fűrészizom EMG-je 90°, 120° és 140° felkaremelésnél; a csuklyásizom és a széles hátizom adatait az absztrakt nem közli. Csak az absztrakt alapján hivatkozva.'
   },
   {
     id: 'castelein-2016',

@@ -81,13 +81,70 @@ Ami **nem** mért vagy validált:
 
 ## Csuklyásizom (Anatómia)
 
-- Az adatlap egyetlen nézete a hátulnézet (`atlasViewIds`); a csuklyásizom a többi atlasznézetben nincs megrajzolva. A mozgásanimációk, gyakorlatok és kvízek később készülnek.
+- Az adatlap egyetlen nézete a hátulnézet (`atlasViewIds`); a csuklyásizom a többi atlasznézetben nincs megrajzolva. A mozgásanimációk (Biomechanika), a gyakorlatok és a Tanulás modul elkészült.
 - **Sematikus ábra:** a koponya, a nyaki gerinc, a tarkószalag és a három régió kontúrja saját szerkesztésű; a rostvonalak az irányt szemléltetik (felső: lefelé–oldalra, középső: közel vízszintes, alsó: felfelé–oldalra), a régióhatárok és a csigolyaszintek (kb. C7, T3/T4, T12) nem mért adatok.
 - **Takart vagy hozzávetőleges tapadások:** a felső rész a kulcscsont laterális harmadának hátsó szélén tapad; a kulcscsont hátulról csak a váll tetején, rövidülve látszik, ezért ez a jelölés hozzávetőleges. A középső rész a vállcsúcs mediális szélén és a lapockatövis felső ajkán, az alsó rész a tövis mediális végének gumóján tapad – a tövis vonalán, sematikusan jelölve. Ezt a nézet alatt megjegyzés is jelzi.
 - **Rétegek:** a lapockaemelő izom és a rombuszizmok a csuklyásizom alatt, mély rétegként jelennek meg (kiválasztáskor áttetsző felületes izmokkal). A rombuszizmok egy közös kontúr; a kis és a nagy rombuszizom adatszinten külön is felvehető (`memberIds`).
 - **Tájékozódási pontok:** tarkó, külső nyakszirti dudor, C7, T12 (gerinc középvonala), lapockatövis, vállcsúcs és a kulcscsont látható része feliratként jelenik meg (a „Feliratok” réteggel).
 - **Rotáció:** a lapocka felfelé rotációja külön szerepel; a lapocka egyéb térbeli forgásai (belső–külső rotáció, billenés) részenkénti szerep nélkül, a felkar belső–külső rotációja pedig nem a csuklyásizom közvetlen funkciójaként.
+- **Ízületi mozgások és szerepek:** az Anatómia oldal „Ízületi mozgások és szerepek” paneljén a kulcscsont emelése, a lapocka emelése, retrakciója, süllyesztése és felfelé rotációja szerepel (mi mozog, mihez képest, melyik ízületben, melyik rész járul hozzá, milyen feltételek mellett). A szerepkiosztás minden mozgásnál szemléltető oktatási modell; az antagonista címke a nyomaték irányát jelöli, nem mért aktivitást vagy kontrakciótípust. A süllyesztésnél megnevezett testhelyzetek (támasz, függeszkedés) szemléltető példák. A mozgásleírások mellől link vezet a megfelelő Biomechanika-animációra (a kulcscsont emelése a vállöv emelésének animációjára). A lapocka belső rotációja és hátrabillenése karemeléskor (Ludewig 2009) szerep nélkül szerepel; a csuklyásizom glenohumerális (vállízületi) mozgást nem végez.
 - A fej és a nyak mozgását (rögzített vállöv mellett) Gray (1918) alapján tanítjuk: kétoldalt hátrafelé húzás, egyoldalt azonos oldali oldalra hajlítás. A fej forgatásában betöltött szerepet ellenőrzött forrás hiányában nem tanítjuk.
+
+## Csuklyásizom (Biomechanika)
+
+- Négy animáció a mozgó vállövű hátulnézetben (`posterior-girdle`): a vállöv és a kulcscsont emelése (felső rész), a lapocka retrakciója (középső rész), a vállöv süllyesztése kéztámaszban (alsó rész), a lapocka felfelé rotációja karemelés közben (felső és alsó rész, elülső fűrészizom). A szerepek és a mozgásleírások az Anatómia oldal adataiból jönnek.
+- **Csontok:** a kulcscsont merev testként a szegycsont–kulcscsonti ízület körül fordul (emelés–süllyesztés), a lapocka hozzá kötve a vállcsúcs–kulcscsonti ízület körül (felfelé rotáció), a felkar a lapockához kötve. A kulcscsont hossztengely körüli forgása, a lapocka belső–külső rotációja és billenése nem látszik.
+- **Retrakció:** a vállöv egyszerű vízszintes eltolása a gerinc felé (a kulcscsont, a lapocka és a felkar együtt). A valódi retrakció a kulcscsont szegycsont–kulcscsonti ízület körüli hátrafordulása, és a lapocka el is fordulhat; hátulról ez rövidülésként látszana. A kulcscsont mediális vége a csuklyásizom alatt rejtve marad.
+- **Süllyesztés kéztámaszban:** az ábra a törzset tartja helyben, és a vállöv törzshöz viszonyított elmozdulását mutatja; a valóságban a kéz rögzített, és a törzs emelkedik. Az alsó rész nem kizárólagos fő mozgató (kis mellizom, széles hátizom).
+- **Felfelé rotáció:** a kitágított hátulnézet a teljes karpályát, a szinkronizált közelkép a vállövet mutatja. A véghelyzet modellértékei: 8° kulcscsont-emelkedés, 24° lapockafordulás a kulcscsonthoz és 88° felkaremelés a lapockához képest. Ez a 2D vetületben kb. 120° a törzshöz képest. A lejátszás az emelést és a kontrollált leengedést szemlélteti; a rostcsoportokhoz nem rendel mért hosszváltozást. Ennél a mozgásnál csak a csuklyásizom és a csontok rajzolódnak ki: a többi hátizom (széles hátizom, görgetegizmok, tövis alatti izom, deltaizom, háromfejű karizom) kontúrja merev keretekhez kötött, és ekkora szögeknél torzulva nem létező izomfoltokat rajzolna.
+- **Tapadások:** a felső rész kulcscsonti tapadása a kulcscsonttal, a középső és alsó rész tapadása a lapockával mozog; a tarkói és gerinc menti eredések a törzshöz kötöttek (célzott teszt ellenőrzi).
+- A szögek és az eltolás szemléltető modellértékek; az ábra nem mutat mért izomhosszt, erőt, nyomatékot vagy EMG-aktivitást. A nyaki működéshez nincs animáció; az Anatómia oldal „Fej és nyak” része írja le.
+
+## Csuklyásizom (Gyakorlatok)
+
+- Négy gyakorlat a mozgó vállövű hátulnézetben: vállvonogatás kézisúlyzóval, evezés mellkastámasszal, hason fekvő Y-emelés, fali karcsúsztatás. Alapnézetben csak a tárgyalt csuklyásizomrész kap kiemelést (felső; középső; alsó; felső és alsó), a többi izom a választható szerepnézetekben (agonisták, szinergisták, antagonisták, stabilizálók, minden szerep).
+- **Vállvonogatás:** a kulcscsont kb. −4°-ról +12°-ra emelkedik, a felkar ellentétes irányú szögváltozása miatt a kar végig függőlegesen lóg; a súlyzó a kéz alatt, hátulról a tárcsa lapjaként látszik. A lapockaemelő izom mély rétegben van, csak szerepnézetben jelenik meg.
+- **Evezés mellkastámasszal:** két nézet. A hátulnézet (merőlegesen a hátra) a lapocka retrakcióját vízszintes eltolásként mutatja; a padló felé lógó kar ebből a nézetből rövidülve látszik (a felkar és az alkar vetületi rövidülése szemléltető, nem számított). A sematikus oldalnézeti vázlat a ferde padot (kb. 30°), a lapocka elmozdulását a hát felé, a felkar hátravitelét (0° → 78° a függőlegestől) és a könyök hajlítását mutatja; az alkar végig függőleges. A vázlat izomszínezés nélküli.
+- **Hason fekvő Y-emelés:** a hátat felülről nézzük; a lógó kar rövidülve, a felemelt kar teljes hosszában, Y alakban látszik (vetületi skálázás). A lapocka közben hátrahúzódik és 10°-ról 20°-ra rotál – szemléltető érték. Az oldalnézeti vázlat a kar emelését a pad mellől a pad síkja fölé mutatja.
+- **Fali karcsúsztatás:** a felkar a törzshöz képest kb. 90°-ról kb. 142°-ra emelkedik, a lapocka 24°-ot fordul, a könyökszög úgy változik, hogy az alkar végig függőleges maradjon; a fal a test előtt halványan jelölve. Nem látszik a lapocka hátrabillenése és külső–belső rotációja, sem az alkar falhoz nyomása. Ez nem a Biomechanika szabad karemelési görbéje és nem mért pálya.
+- **Kirajzolt izmok:** a nagy szögű vállövi mozgásoknál (evezés, Y-emelés, fali csúsztatás) csak a csuklyásizom és a feladathoz tartozó mély izmok (rombuszizmok, lapockaemelő izom, illetve elülső fűrészizom) kontúrja rajzolódik ki, mert a többi hátizom merev keretekhez kötött kontúrja torzulna. A nem rajzolt izmok szerepe a listákban és az ábra alatti „nem látható” sorban szerepel.
+- A szakaszok (emelés/húzás – megtartás – visszaengedés) és a koncentrikus, excentrikus, izometriás címkék ízületenként, a szemléltetett terhelés (súlyzó vagy a kar súlya) mellett értendők; a hosszváltozás minőségi jelzés. Nincs erő-, nyomaték- vagy EMG-szimuláció.
+
+## Csuklyásizom (Tanulás)
+
+- 59 feladat és 15 tanulókártya, kizárólag az alkalmazásban már forrással megjelenő tartalomból (Anatómia adatlap, Biomechanika-mozgások, Gyakorlatok). Minden témakörben legalább négy feladat van.
+- Az ábrás feladatok (8) a hátulnézetben vannak: az izom és a részek felismerése, a mély rétegű rombuszizmok, lapockaemelő izom és elülső fűrészizom felismerése (áttetsző felületes réteggel), az eredés (gerincoszlop) és a tapadás (lapocka vagy kulcscsont) jelölése. Ha az egész izomra kérdez a feladat, bármelyik rész elfogadott. A tarkószalag nem kattintható csontos elem, ezért az eredésjelölés a gerincoszlopra kérdez.
+- Az EMG-re hivatkozó feladatok (Ekstrom 2003, Hardwick 2006) csak a vizsgálat eredeti protokolljára vonatkozó minőségi eredményt kérdeznek; a Hardwick-vizsgálatból nem tanítunk csuklyásizom-adatot, és a Y-emelést nem tanítjuk az alsó rész izolálásaként. A szakaszonkénti működési típusok (koncentrikus, izometriás, excentrikus) a Gyakorlatok modul szemléltető modelljét követik.
+- A középső rész felfelé rotációban betöltött szerepét a feladatok forráskülönbségként tanítják (Gray 1918 vs. modern kineziológia), a csigolyaszint-határokat oktatási felosztásként.
+
+## Lapockaemelő izom (Anatómia)
+
+- Az adatlap egyetlen nézete a hátulnézet (`atlasViewIds`). Az izom a csuklyásizom felső része alatt, mély rétegként jelenik meg; kiválasztva a felületes izmok áttetszők. A felső részét takaró fejbiccentő izom nincs megrajzolva.
+- **Eredés:** a C1–C4 harántnyúlványok hátulról nem látszanak; az eredésjelölés a középvonal mellett oldalt, a koponya alja és kb. a C4 szintje között sematikus. A csigolyánkénti nyúlványokat nem rajzoljuk külön.
+- **Tapadás:** a lapocka belső szélén, a felső szög és a tövis töve között; a mozgó vállövű hátulnézetben a tapadás a lapockával mozog.
+- **Szerepek:** a lapocka emelésében agonista (a csuklyásizom felső részével), a lefelé rotációban agonista (rombuszizmok, kis mellizom), a felfelé rotációban antagonista. A szerepkiosztás oktatási modell; az antagonista címke a nyomaték irányát jelöli. A nyakmozgásokhoz (oldalra hajlítás, forgatás, feszítés) nincs ízületi modell, ezek szövegesen szerepelnek.
+- A Biomechanika, a Gyakorlatok és a Tanulás modul is elkészült (lásd alább). A szerepsorokban a más izomhoz tartozó részek az izom nevével együtt látszanak (pl. „Csuklyásizom – felső (leszálló) rész”).
+
+## Lapockaemelő izom (Biomechanika)
+
+- Két animáció a mozgó vállövű hátulnézetben, ugyanazzal a csontmodellel, mint a csuklyásizomé: a lapocka emelése és a lapocka lefelé rotációja a kar lehúzásakor. A nyaki eredés helyben marad, a lapockai tapadás a lapockával mozog. Az izom mély réteg: kiválasztva a felületes izmok áttetszők.
+- **Emelés:** a kulcscsont −4°-ról +12°-ra emelkedik, a lapocka vele együtt mozog. A lapocka felső szögének önálló, a kulcscsonttól független emelkedését a 2D modell nem mutatja külön.
+- **Lefelé rotáció:** a kiinduló helyzet a csuklyásizom felfelé rotációs animációjának véghelyzete (8° kulcscsont-emelkedés, 24° lapockafordulás, 88° felkaremelés), a véghelyzet a nyugalmi helyzet. A nyugalmi helyzeten túli lefelé rotáció nem látszik. Csak a lapockaemelő izom, a rombuszizmok és a csuklyásizom rajzolódik ki; a kis mellizom elöl van, csak a szereplistában szerepel. A koncentrikus működés felülről húzó ellenállást (pl. csigás lehúzás) feltételez; terhelés nélküli leengedésnél a kar súlya rotálna lefelé, és a mozgást inkább a felfelé rotálók fékeznék – ezt a leírás kimondja.
+- A nyakmozgásokhoz (oldalra hajlítás, forgatás, feszítés) nincs ízületi modell, ezért ezekhez nincs animáció.
+- A koncentrikus, excentrikus és izometriás címkék a szemléltetett terhelésre vonatkozó modellfeltevések; a hosszváltozás az eredés és a tapadás távolságának minőségi jelzése. Nincs erő-, nyomaték- vagy EMG-szimuláció.
+
+## Lapockaemelő izom (Gyakorlatok)
+
+- Két gyakorlat. A **vállvonogatás kézisúlyzóval** a csuklyásizommal közös: a lapockaemelő izom oldalán alapból a lapockaemelő van kiemelve (`focusByMuscle`), a csuklyásizom oldalán továbbra is a felső rész. A **széles fogású csigás lehúzás** saját gyakorlat: a lapockaemelő izom a lapocka lefelé rotációjában agonista, a fő mozgató a széles hátizom.
+- **Lehúzás:** hátulnézet, ülő helyzet; a kar a modellben a frontális síkban mozog (felül kb. 142° a törzshöz képest, alul kb. 45°), a könyökszög úgy változik, hogy az alkar végig közel függőleges maradjon. A rúd a test előtt van, hátulról halványan, a két kéz között jelölve; a kábel a felső csigához fut. A lapocka süllyesztése és billenése nem látszik. Csak a lapockaemelő izom, a rombuszizmok és a csuklyásizom rajzolódik ki; a széles hátizom, a nagy görgetegizom, a karizmok és a kis mellizom a szereplistában és a „nem látható” sorban szerepel.
+- A lapockaemelő izom aktivitását ezekben a gyakorlatokban mérő vizsgálatot nem ellenőriztünk, ezért EMG-állítás nincs; a lehúzás szövege kimondja, hogy a gyakorlat nem izolálja az izmot. A koncentrikus, excentrikus és izometriás címkék a szemléltetett terhelésre (súlyzó, illetve felülről húzó kábel) vonatkozó modellfeltevések.
+- A nyakra ható gyakorlat (pl. nyújtás oldalra hajlítással és forgatással) nincs, mert a nyakra nincs ízületi modell.
+
+## Lapockaemelő izom (Tanulás)
+
+- 53 feladat és 15 tanulókártya, kizárólag az alkalmazásban már forrással megjelenő tartalomból (Anatómia adatlap, a két Biomechanika-mozgás, a két gyakorlat). Minden témakörben legalább négy feladat van; az „Izomrészek” témakör – mivel az izomnak nincsenek elnevezett részei – a fekvésről, a takaró izmokról, a nyak hátsó háromszögéről és a változatokról kérdez.
+- Az ábrás feladatok (6) a hátulnézetben vannak: a lapockaemelő felismerése (áttetsző felületes réteggel), a rombuszizmok, a csuklyásizom felső része és az elülső fűrészizom felismerése, az eredés (gerincoszlop – a C1–C4 harántnyúlványok külön nem kattinthatók) és a tapadás (lapocka) jelölése.
+- EMG-re hivatkozó feladat nincs. A beidegzésnél a feladatok Gray (1918) és a StatPearls eltérő hangsúlyát egyaránt tanítják; a lefelé rotációnál a StatPearls nem átvett állítását (csuklyásizom felső része) forráskülönbségként kérdezik. A működési típusok a Biomechanika és a Gyakorlatok modul szemléltető modelljét követik.
 
 ## Ábrázolásból kimaradt elemek
 

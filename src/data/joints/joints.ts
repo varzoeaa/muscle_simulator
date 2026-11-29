@@ -22,7 +22,7 @@ export const joints: Joint[] = [
     kind: 'joint',
     name: { hu: 'Szegycsont-kulcscsonti ízület', en: 'Sternoclavicular joint', la: 'Articulatio sternoclavicularis' },
     bones: ['bone-sternum', 'bone-clavicle'],
-    movements: ['clavicular-depression']
+    movements: ['clavicular-elevation', 'clavicular-depression']
   },
   {
     id: 'joint-acromioclavicular',
@@ -82,6 +82,7 @@ export const movements: JointMovement[] = [
   { id: 'scapular-anterior-tilt', name: { hu: 'Lapocka előrebillenése', en: 'Scapular anterior tilt' }, plane: scapular },
   { id: 'scapular-posterior-tilt', name: { hu: 'Lapocka hátrabillenése', en: 'Scapular posterior tilt' }, plane: scapular },
   { id: 'accessory-inspiration', name: { hu: 'Járulékos belégzés (a bordák emelése)', en: 'Accessory inspiration' }, plane: thoracic },
+  { id: 'clavicular-elevation', name: { hu: 'Kulcscsont emelése', en: 'Clavicular elevation', la: 'Elevatio claviculae' }, plane: scapular },
   { id: 'clavicular-depression', name: { hu: 'Kulcscsont süllyesztése', en: 'Clavicular depression', la: 'Depressio' }, plane: scapular }
 ];
 

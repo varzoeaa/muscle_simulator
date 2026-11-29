@@ -45,6 +45,14 @@ const trTraInsertion = [W(162, 104), W(184, 116), W(214, 127), W(238, 135)];
 const trAscOrigin = [W(300, 166), W(300, 290), W(300, 408)];
 const trAscInsertion = [W(246, 139)];
 
+/*
+ * Lapockaemelő izom (mély réteg, a csuklyásizom felső része alatt): a C1–C4 harántnyúlványok
+ * hátsó gumóitól (a középvonal mellett oldalt, sematikusan y ≈ 18–44) a lapocka belső széléig,
+ * a felső szög (≈ (247, 98)) és a lapockatövis töve (≈ (256, 138)) között.
+ */
+const lsOrigin = [W(282, 18), W(284, 30), W(286, 42)];
+const lsInsertion = [W(248, 98), W(251, 118), W(255, 134)];
+
 const ribs: BoneShapeGeometry[] = Array.from({ length: 10 }, (_, i) => {
   const y = 112 + i * 27;
   return worldBone('bone-ribs', `M294,${y} Q240,${y - 10} ${198 + i * 2},${y + 26}`, 7);
@@ -120,8 +128,8 @@ export const posteriorView: ViewGeometry = {
       structureId: 'muscle-levator-scapulae',
       layer: 'deep-muscles',
       z: 3,
-      outline: [W(286, 14), W(276, 16), W(262, 44), W(248, 90), W(252, 132), W(258, 128), W(270, 70), W(288, 30)],
-      fibers: fan([W(282, 20), W(284, 34)], [W(250, 96), W(254, 128)], 3),
+      outline: [W(288, 14), W(278, 16), W(264, 44), W(246, 94), W(253, 138), W(259, 134), W(270, 72), W(289, 46)],
+      fibers: fan(lsOrigin, lsInsertion, 4),
       label: { at: W(270, 58), text: 'Lapockaemelő izom' }
     },
     {
@@ -212,6 +220,8 @@ export const posteriorView: ViewGeometry = {
     { structureId: 'muscle-trapezius-transverse', type: 'insertion', extent: 'line', points: trTraInsertion },
     { structureId: 'muscle-trapezius-ascending', type: 'origin', extent: 'line', points: trAscOrigin },
     { structureId: 'muscle-trapezius-ascending', type: 'insertion', extent: 'point', points: trAscInsertion },
+    { structureId: 'muscle-levator-scapulae', type: 'origin', extent: 'line', points: lsOrigin },
+    { structureId: 'muscle-levator-scapulae', type: 'insertion', extent: 'line', points: lsInsertion },
     { structureId: 'muscle-serratus-anterior-superior', type: 'origin', extent: 'line', points: saSupOrigin },
     { structureId: 'muscle-serratus-anterior-superior', type: 'insertion', extent: 'line', points: saSupInsertion },
     { structureId: 'muscle-serratus-anterior-intermediate', type: 'origin', extent: 'line', points: saIntOrigin },
