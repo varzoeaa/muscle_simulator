@@ -14,8 +14,9 @@ export const nerves: Nerve[] = [
     kind: 'nerve',
     name: { hu: 'C3–C4 nyaki idegek ágai', en: 'Branches of cervical nerves C3–C4', la: 'Rami nervorum cervicalium III–IV' },
     roots: 'C3–C4 (ventrális ágak)',
-    origin: 'A nyaki fonat felől a csuklyásizomhoz futó ágak; a StatPearls szerint érző (fájdalom) és proprioceptív rostokat visznek.',
-    sourceIds: ['statpearls-trapezius', 'grays-1918']
+    origin:
+      'A nyaki fonat felől érkező ágak. A csuklyásizomhoz futó ágak a StatPearls szerint főként érző (fájdalom) és proprioceptív rostokat visznek. A lapockaemelő izmot Gray (1918) szerint a 3. és 4. nyaki ideg látja el, gyakran a lapocka háti idegének egy ágával együtt.',
+    sourceIds: ['statpearls-trapezius', 'grays-1918', 'statpearls-levator-scapulae']
   },
   {
     id: 'nerve-lateral-pectoral',
@@ -49,6 +50,15 @@ export const nerves: Nerve[] = [
     origin:
       'A karfonat (plexus brachialis) felső részéből, jellemzően a C5–C7 gerincvelői idegekből ered; a középső lépcsőizom mögött, előtte vagy azon át halad, majd az elülső fűrészizom külső felszínén fut lefelé.',
     sourceIds: ['statpearls-serratus', 'moore-coa']
+  },
+  {
+    id: 'nerve-dorsal-scapular',
+    kind: 'nerve',
+    name: { hu: 'A lapocka háti idege', en: 'Dorsal scapular nerve', la: 'Nervus dorsalis scapulae' },
+    roots: 'C5 (gyakran C4 is)',
+    origin:
+      'A karfonat felső részéből, jellemzően a C5 gerincvelői ideg elülső ágából mint annak első ága ered (a StatPearls szerint a C4–C5 gyökökből). A rombuszizmokat és gyakran a lapockaemelő izmot látja el.',
+    sourceIds: ['statpearls-levator-scapulae', 'grays-1918']
   }
 ];
 

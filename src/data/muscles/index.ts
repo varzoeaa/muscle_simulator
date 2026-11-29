@@ -4,6 +4,7 @@ import { pectoralisMinor } from './pectoralisMinor';
 import { subclavius } from './subclavius';
 import { serratusAnterior } from './serratusAnterior';
 import { trapezius } from './trapezius';
+import { levatorScapulae } from './levatorScapulae';
 import { contextMuscles } from './contextMuscles';
 import { bones } from '../bones/bones';
 import { joints } from '../joints/joints';
@@ -37,12 +38,6 @@ export const planned = (id: string, name: Term, summary: string, extra: Partial<
 });
 
 /** Felületes hátizmok, amelyek oktatási modulja még fejlesztés alatt áll (a nevük és az ábrán a helyük már szerepel). */
-const levatorScapulae = planned(
-  'muscle-levator-scapulae',
-  { hu: 'Lapockaemelő izom', en: 'Levator scapulae', la: 'Musculus levator scapulae' },
-  'A felső nyaki csigolyák harántnyúlványaitól a lapocka belső szélének felső részéig fut, a csuklyásizom alatt. Oktatási modulja később készül el.',
-  { defaultViewId: 'posterior', sourceIds: ['grays-1918'] }
-);
 const rhomboids = planned(
   'muscle-rhomboids',
   { hu: 'Rombuszizmok', en: 'Rhomboids', la: 'Musculi rhomboidei' },

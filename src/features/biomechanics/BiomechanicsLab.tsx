@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { ArrowDownRight, ArrowUpRight, Equal, Zap } from 'lucide-react';
-import type { ContractionType, Muscle, MuscleRole, MuscleRoleType, RoleDisplayMode } from '../../types';
+import type { ContractionType, Muscle, MuscleRole, MuscleRoleType, RoleDisplayMode, ViewGeometry } from '../../types';
 import { AnatomyViewer, ALL_LAYERS, isStructureDrawn, matchesStructure } from '../../components/anatomy/AnatomyViewer';
 import { AnimationControls } from '../../components/animation/AnimationControls';
 import { RoleLegend } from '../../components/anatomy/RoleLegend';
@@ -32,11 +32,16 @@ const roleModes: { value: RoleDisplayMode; label: string }[] = [
 export function BiomechanicsLab() {
   const { muscle } = useOutletContext<{ muscle: Muscle }>();
   const motionList = muscle.motionIds.map(motionById).filter((m) => !!m);
-  const [motionId, setMotionId] = useState(motionList[0]?.id ?? '');
+  // Az Anatómia oldal mozgásleírásai `?mozgas=<azonosító>` paraméterrel nyitják meg a megfelelő animációt.
+  const [params] = useSearchParams();
+  const requested = motionList.find((m) => m.id === params.get('mozgas'));
+  const initial = requested ?? motionList[0];
+  const [motionId, setMotionId] = useState(initial?.id ?? '');
   const motion = motionById(motionId) ?? motionList[0];
-  const [type, setType] = useState<ContractionType>('concentric');
-  const [roleMode, setRoleMode] = useState<RoleDisplayMode>('selected');
-  const [selected, setSelected] = useState<string>(muscle.id);
+  const [type, setType] = useState<ContractionType>(initial?.contractionTypes?.[0] ?? 'concentric');
+  const [roleMode, setRoleMode] = useState<RoleDisplayMode>(initial?.defaultRoleMode ?? 'selected');
+  // Ha a mozgás egy izomrészre vonatkozik (pl. a csuklyásizom felső része), az kerül kiválasztásra.
+  const [selected, setSelected] = useState<string>(initial?.targetIds?.[0] ?? muscle.id);
   const showLabels = useSettingsStore((s) => s.showLabels);
   const setShowLabels = useSettingsStore((s) => s.setShowLabels);
   const player = useAnimationPlayer(motion?.durationMs ?? 3000);
@@ -51,12 +56,19 @@ export function BiomechanicsLab() {
   }, [motion, roleMode]);
 
   if (!motion) return <ModulePending name={muscle.name.hu} what="mozgásanimációi" />;
-  const geometry = viewGeometries[motion.viewId]!;
+  // Ha a mozgás megadja, csak a felsorolt izmok kontúrja rajzolódik ki (a nagy szögű vállövi mozgásnál a többi
+  // izom merev keretekhez kötött kontúrja torzulna, és nem létező izomfoltokat rajzolna).
+  const drawnOnly = (g: ViewGeometry): ViewGeometry =>
+    motion.drawnMuscleIds ? { ...g, muscles: g.muscles.filter((m) => motion.drawnMuscleIds!.some((id) => matchesStructure(m.structureId, id))) } : g;
+  const geometry = drawnOnly(viewGeometries[motion.viewId]!);
   const pose = motionPose(motion, player.state.progress, type);
   const change = lengthChange(type, player.state.playing);
   const agonists = motion.roles.filter((r) => r.role === 'agonist').flatMap((r) => r.structureIds);
   // Aktivitás: lejátszás közben (izometriásnál a tartás alatt) az agonisták aktívak – a hosszváltozástól függetlenül.
-  const activeIds = player.state.playing ? [muscle.id, ...agonists] : [];
+  const targets = motion.targetIds ?? [muscle.id];
+  const showsCoupledArmElevation = motion.id === 'trap-upward-rotation';
+  const showPartnerActivity = roleMode !== 'selected' || !showsCoupledArmElevation;
+  const activeIds = player.state.playing ? [...targets, ...(showPartnerActivity ? agonists : [])] : [];
   const changeMeta = {
     shortening: { icon: <ArrowDownRight size={15} />, text: 'Rövidül' },
     lengthening: { icon: <ArrowUpRight size={15} />, text: 'Hosszabbodik' },
@@ -64,7 +76,8 @@ export function BiomechanicsLab() {
   }[change];
 
   const extraViews = (motion.extraViews ?? []).filter((v) => !!viewGeometries[v.viewId]);
-  const shownGeometries = [geometry, ...extraViews.map((v) => viewGeometries[v.viewId]!)];
+  const hasCloseup = extraViews.some((view) => view.viewId === motion.viewId);
+  const shownGeometries = [geometry, ...extraViews.map((v) => drawnOnly(viewGeometries[v.viewId]!))];
   const mainAria = `${motion.name.hu} animáció – ${contractionLabels[type].hu} működés`;
   const viewerProps = {
     selectedId: selected,
@@ -81,9 +94,9 @@ export function BiomechanicsLab() {
         <Zap size={14} className={activeIds.length ? 'text-highlight' : 'text-ink-2'} />
         Aktivitás: <b>{activeIds.length ? 'aktív' : 'nyugalom'}</b>
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/90 px-2 py-1 text-ink ring-1 ring-line">
-        {changeMeta.icon} Izomhossz: <b>{changeMeta.text}</b>
-      </span>
+      {!showsCoupledArmElevation && <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface/90 px-2 py-1 text-ink ring-1 ring-line">
+        {changeMeta.icon} Izomhossz{motion.targetIds ? ` (${motion.targetIds.map((id) => structureName(id).hu.toLowerCase()).join(', ')})` : ''}: <b>{changeMeta.text}</b>
+      </span>}
       <span className="rounded-lg bg-surface/90 px-2 py-1 text-ink-2 ring-1 ring-line">
         {contractionLabels[type].hu} ({contractionLabels[type].en})
       </span>
@@ -94,6 +107,8 @@ export function BiomechanicsLab() {
     const next = motionById(id);
     if (next?.contractionTypes && !next.contractionTypes.includes(type)) setType(next.contractionTypes[0]!);
     setMotionId(id);
+    setSelected(next?.targetIds?.[0] ?? muscle.id);
+    setRoleMode(next?.defaultRoleMode ?? 'selected');
     player.reset();
   };
   const changeType = (t: ContractionType) => {
@@ -130,15 +145,15 @@ export function BiomechanicsLab() {
             {statusBadges}
             <div className="grid gap-2 md:grid-cols-2">
               <ViewTile
-                className={extraViews.length >= 2 ? 'md:col-span-2' : ''}
+                className={extraViews.length >= 2 || hasCloseup ? 'md:col-span-2' : ''}
                 title={viewById(motion.viewId)?.name.hu ?? ''}
-                note="Fő nézet – a mozgás síkja torzítás nélkül"
+                note={hasCloseup ? 'Fő nézet – a teljes kar és a vállöv mozgása' : 'Fő nézet – a mozgás síkja'}
               >
                 <AnatomyViewer {...viewerProps} geometry={geometry} pose={pose} viewBoxOverride={motion.viewBox} ariaLabel={mainAria} />
               </ViewTile>
               {extraViews.map((v) => (
-                <ViewTile key={v.viewId} title={viewById(v.viewId)?.name.hu ?? ''} note={[v.note, roleMode === 'selected' ? 'Izomnév: vidd fölé az egeret, vagy válts szerepkör-megjelenítésre.' : undefined].filter(Boolean).join(' ')}>
-                  <AnatomyViewer {...viewerProps} layers={{ ...viewerProps.layers, labels: false }} geometry={viewGeometries[v.viewId]!} pose={v.mapPose(pose)} viewBoxOverride={v.viewBox} ariaLabel={`${mainAria} – ${viewById(v.viewId)?.name.hu}`} />
+                <ViewTile key={v.viewId} className={v.viewId === motion.viewId ? 'md:col-span-2' : ''} title={v.viewId === motion.viewId ? 'Vállövi közelkép' : viewById(v.viewId)?.name.hu ?? ''} note={[v.note, roleMode === 'selected' ? 'Izomnév: vidd fölé az egeret, vagy válts szerepkör-megjelenítésre.' : undefined].filter(Boolean).join(' ')}>
+                  <AnatomyViewer {...viewerProps} layers={{ ...viewerProps.layers, labels: false }} geometry={drawnOnly(viewGeometries[v.viewId]!)} pose={v.mapPose(pose)} viewBoxOverride={v.viewBox} ariaLabel={`${mainAria} – ${viewById(v.viewId)?.name.hu}`} />
                 </ViewTile>
               ))}
             </div>
@@ -219,7 +234,10 @@ export function BiomechanicsLab() {
         </div>
         <Disclaimer>
           Előre definiált, egyszerűsített 2D mozgás. Nem fizikai szimuláció: nem számol erőt, forgatónyomatékot vagy izomhosszt, és nem mutat izomaktivációs százalékot. Az
-          „aktív” jelzés csak azt szemlélteti, hogy az izom a mozgás során működik. A lapocka és a kulcscsont együttmozgása nem szerepel az animációban.
+          „aktív” jelzés csak azt szemlélteti, hogy az izom a mozgás során működik.{' '}
+          {motion.viewId.endsWith('-girdle')
+            ? 'A kulcscsont és a lapocka merev testként, egyszerűsített forgással (illetve eltolással) mozog; a szögek szemléltető modellértékek.'
+            : 'A lapocka és a kulcscsont együttmozgása nem szerepel az animációban.'}
         </Disclaimer>
       </div>
 

@@ -82,6 +82,7 @@ export type JointMovementId =
   | 'shoulder-adduction'
   | 'shoulder-horizontal-adduction'
   | 'shoulder-horizontal-abduction'
+  | 'clavicular-elevation'
   | 'shoulder-internal-rotation'
   | 'shoulder-external-rotation'
   | 'elbow-flexion'
@@ -141,6 +142,20 @@ export interface MuscleRegion extends AnatomicalStructure {
   fiberDirection?: Claim;
 }
 
+export interface MovementDetail {
+  movementId: JointMovementId;
+  /** Melyik képlet mozog és merre. */
+  moving: string;
+  /** Mihez képest mozog (és melyik ízületben). */
+  relativeTo: string;
+  jointIds: string[];
+  /** Az izom hozzájáruló részei (vagy maga az izom). */
+  regionIds: string[];
+  /** Milyen helyzetben, terhelés mellett érvényes a leírás. */
+  conditions: string;
+  claims: Claim[];
+}
+
 export type MuscleRoleType = 'agonist' | 'antagonist' | 'synergist' | 'stabilizer';
 
 /** Egy izom szerepe mindig egy konkrét mozgáshoz rendelve. */
@@ -167,8 +182,16 @@ export interface Muscle extends AnatomicalStructure {
   nerveIds: string[];
   functions: Claim[];
   jointIds: string[];
-  /** Ízületenkénti rövid magyarázat (pl. közvetlen vagy közvetett érintettség). */
-  jointNotes?: Record<string, string>;
+  /**
+   * Ízületenkénti magyarázat (pl. közvetlen vagy közvetett érintettség). Szöveg, vagy forrásolt
+   * állítások listája.
+   */
+  jointNotes?: Record<string, string | Claim[]>;
+  /**
+   * Ízületi mozgások részletesen (az Anatómia oldalon a szerepekkel együtt): mi mozog, mihez
+   * képest, melyik ízületben, melyik izomrész járul hozzá és milyen feltételek mellett.
+   */
+  movementDetails?: MovementDetail[];
   roles: MuscleRole[];
   stabilization: Claim[];
   /** Kapcsolódó magyarázatok (gyakorlati összefüggések). */
@@ -293,6 +316,10 @@ export interface FrameDefinition {
   scaleYKey?: string;
   /** A frame eltolása a szülő y tengelye mentén (pl. a mellkas emelkedése). */
   translateYKey?: string;
+  /** A frame eltolása a szülő x tengelye mentén (pl. a vállöv retrakciójának egyszerű szemléltetése). */
+  translateXKey?: string;
+  /** Az x irányú eltolás szorzója (pl. -1 a tükrözött nézetben). */
+  translateXScale?: number;
   /**
    * A helyi koordináta-rendszer origója a szülő rendszerében. Ha meg van adva, alaphelyzetben a
    * helyi koordináták megegyeznek a szülőével (pl. a lapocka pontjai világkoordinátákkal adhatók
@@ -354,6 +381,20 @@ export interface MotionDefinition {
   claims: Claim[];
   /** A mozgásnál értelmezhető működési típusok (alapértelmezés: mindhárom). */
   contractionTypes?: ContractionType[];
+  /**
+   * Az izom(rész)ek, amelyekre a magyarázat és a működési típus vonatkozik (pl. a csuklyásizom
+   * felső része). Alapértelmezés: az egész izom.
+   */
+  targetIds?: string[];
+  /** Kezdeti szerepkör-megjelenítés (pl. erőpárnál az agonisták együtt). */
+  defaultRoleMode?: RoleDisplayMode;
+  /** Az Anatómia oldal további mozgásai, amelyekhez ez az animáció tartozik (pl. a kulcscsont emelése). */
+  relatedMovementIds?: JointMovementId[];
+  /**
+   * Csak ezeknek az izmoknak (és részeiknek) a kontúrja rajzolódik ki; a csontok mindig látszanak.
+   * Nagy szögű vállövi mozgásnál a többi izom merev keretekhez kötött kontúrja torzulna.
+   */
+  drawnMuscleIds?: string[];
   /** Az interpolált pózból származtatott teljes póz (pl. zárt láncú inverz kinematika). */
   solvePose?: (pose: Pose) => Pose;
   /**
@@ -478,6 +519,37 @@ export type ExerciseAnimation =
       /** Egyedi kivágás (pl. kis izomnál a vállöv környéke, vagy fej fölé emelt karnál). */
       viewBox?: [number, number, number, number];
       viewNote: string;
+      /** A fő nézet címe (ha a gyakorlatnak több nézete van). */
+      title?: string;
+      /**
+       * Csak ezeknek az izmoknak (és részeiknek) a kontúrja rajzolódik ki; a csontok mindig látszanak.
+       * Nagy szögű vállövi mozgásnál a többi izom merev keretekhez kötött kontúrja torzulna.
+       */
+      drawnMuscleIds?: string[];
+      /** A kéznél rajzolt eszköz vagy támasz (kézisúlyzó, fal). */
+      implement?: 'dumbbell' | 'wall' | 'cable';
+      /** Kiegészítő nézet ugyanarról az ismétlésről (pl. vállövi közelkép vagy oldalnézeti vázlat). */
+      extraView?: GirdleExtraView;
+    };
+
+/** Egy vállöv-gyakorlat kiegészítő nézete. */
+export type GirdleExtraView =
+  | {
+      kind: 'anatomy';
+      viewId: 'posterior-girdle';
+      startPose: Pose;
+      endPose: Pose;
+      viewBox?: [number, number, number, number];
+      drawnMuscleIds?: string[];
+      title: string;
+      note: string;
+    }
+  | {
+      /** Sematikus oldalnézeti vázlat: test, támasz, kar és eszköz (izomszínezés nélkül). */
+      kind: 'side-sketch';
+      preset: 'chest-supported-row' | 'prone-y-raise';
+      title: string;
+      note: string;
     };
 
 export interface Exercise {
@@ -497,6 +569,18 @@ export interface Exercise {
   phases: ExercisePhase[];
   /** Agonista, szinergista, antagonista és stabilizáló izmok szakaszonként. */
   phaseRoles?: Partial<Record<ExercisePhaseType, ExercisePhaseRole[]>>;
+  /**
+   * Az alapnézetben kiemelt izomrész(ek) (pl. a csuklyásizom felső része). Ha meg van adva, az ábra
+   * alapból csak ezeket színezi, a többi szerep a választható szerepnézetekben jelenik meg.
+   */
+  focusIds?: string[];
+  /**
+   * Izmonkénti kiemelés közös gyakorlatnál (pl. a vállvonogatás a lapockaemelő izom oldalán a lapockaemelőt
+   * emeli ki). Ha az aktuális izomhoz nincs megadva, a `focusIds` érvényes.
+   */
+  focusByMuscle?: Record<string, string[]>;
+  /** Változat-összehasonlítás (pl. kézisúlyzó és rúd) – rövid, forrásolt állítások. */
+  variants?: { name: string; claims: Claim[] }[];
   anatomyExplanation: Claim[];
   coachingNotes: Claim[];
   parameters: ExerciseParameterConfig;

@@ -234,11 +234,11 @@ export const trapezius: Muscle = {
       title: 'A lapocka egyéb térbeli mozgásai és a felkar',
       claims: [
         {
-          text: 'Karemeléskor a lapocka a felfelé rotáción kívül a függőleges tengelye körül is fordul (belső–külső rotáció), és hátrafelé billen; ezek a mozgások a vállcsúcs-kulcscsonti és a szegycsont-kulcscsonti ízületben jönnek létre.',
+          text: 'Karemeléskor – hajlításkor, a lapocka síkjában és a frontális síkban végzett távolításkor (12 fő, csontba rögzített szenzorokkal mérve) – a lapocka a kulcscsonthoz képest felfelé és befelé fordul (belső rotáció), és hátrafelé billen; a kulcscsont emelkedik, hátrahúzódik és hátrafelé forog. Ezek a vállcsúcs–kulcscsonti és a szegycsont–kulcscsonti ízületben jönnek létre.',
           evidence: 'documented-observation',
           sourceIds: ['ludewig-2009']
         },
-        { text: 'A csuklyásizom egyes részeinek szerepét ezekben a térbeli forgásokban itt nem tanítjuk, mert ellenőrzött, részenkénti adat nem áll rendelkezésre.', evidence: 'educational-model', sourceIds: [NEU] },
+        { text: 'A vizsgálat a csuklyásizom részenkénti hozzájárulását ezekhez a térbeli forgásokhoz nem mérte, ezért itt nem rendelünk hozzájuk szerepet.', evidence: 'educational-model', sourceIds: ['ludewig-2009'] },
         { text: 'A felkar belső és külső rotációja a vállízületben történik, a felkarcsonton tapadó izmok végzik; a csuklyásizom ebben nem közvetlen mozgató.', evidence: 'educational-model', sourceIds: [NEU, G] }
       ]
     },
@@ -253,25 +253,140 @@ export const trapezius: Muscle = {
   ],
   jointIds: ['joint-scapulothoracic', 'joint-acromioclavicular', 'joint-sternoclavicular', 'joint-glenohumeral'],
   jointNotes: {
-    'joint-scapulothoracic': 'Közvetlen: a lapockát mozgatja és a mellkasfal mentén tartja. Ez élettani kapcsolat, nem valódi ízület.',
-    'joint-acromioclavicular': 'Közvetlen: a középső és az alsó rész a vállcsúcsra és a lapockatövisre tapad; a lapocka itt fordul és billen a kulcscsonthoz képest.',
-    'joint-sternoclavicular': 'Közvetlen: a felső rész a kulcscsont laterális harmadára tapad, így a kulcscsontot – a vállöv emelésekor és rotációjakor – ebben az ízületben mozdítja.',
-    'joint-glenohumeral': 'Közvetett: a felkarcsonton nem tapad. A lapocka helyzetén, vagyis az ízületi árok irányán keresztül befolyásolja a vállízület mozgását.'
+    'joint-scapulothoracic': [
+      {
+        text: 'Funkcionális kapcsolat, nem valódi ízület: a lapocka a mellkasfal mentén csúszik és fordul. A lapocka mellkashoz viszonyított mozgása a szegycsont–kulcscsonti és a vállcsúcs–kulcscsonti ízület kapcsolt mozgásából adódik.',
+        evidence: 'anatomical-fact',
+        sourceIds: [NEU, 'ludewig-2009']
+      },
+      { text: 'A csuklyásizom közvetlenül a lapockára (vállcsúcs, lapockatövis) és a kulcscsont laterális harmadára hat: mozgatja a lapockát, és mozgás közben a mellkasfal mentén tartja.', evidence: 'anatomical-fact', sourceIds: [G, SPT] }
+    ],
+    'joint-sternoclavicular': [
+      { text: 'A kulcscsont mediális vége a szegycsonttal ízesül. Karemeléskor a kulcscsont itt emelkedik, hátrahúzódik és hátrafelé forog a hossztengelye körül.', evidence: 'documented-observation', sourceIds: ['ludewig-2009'] },
+      { text: 'A felső rész a kulcscsont laterális harmadán tapad, ezért a kulcscsontot ebben az ízületben emelheti. Az ízület mozgása elsősorban a lapocka és a vállöv mozgásától függ.', evidence: 'anatomical-fact', sourceIds: [G, 'statpearls-sc-joint'] }
+    ],
+    'joint-acromioclavicular': [
+      { text: 'Karemeléskor a lapocka a kulcscsonthoz képest itt fordul felfelé és befelé (belső rotáció), és hátrafelé billen.', evidence: 'documented-observation', sourceIds: ['ludewig-2009'] },
+      { text: 'A középső rész a vállcsúcs mediális szélén és a lapockatövis felső ajkán, az alsó rész a tövis mediális végén tapad – ezekkel a lapockát mozgatja a kulcscsonthoz képest.', evidence: 'anatomical-fact', sourceIds: [G] }
+    ],
+    'joint-glenohumeral': [
+      {
+        text: 'Közvetett kapcsolat: a csuklyásizom nem tapad a felkarcsonton, ezért glenohumerális mozgást nem végez. A lapocka helyzetén, vagyis az ízületi árok irányán keresztül befolyásolja a vállízület mozgását.',
+        evidence: 'educational-model',
+        sourceIds: [NEU, G]
+      }
+    ]
   },
+  movementDetails: [
+    {
+      movementId: 'clavicular-elevation',
+      moving: 'A kulcscsont laterális vége felfelé.',
+      relativeTo: 'A szegycsonthoz képest, a szegycsont–kulcscsonti ízületben (a kulcscsont mediális vége a forgáspont közelében marad).',
+      jointIds: ['joint-sternoclavicular'],
+      regionIds: ['muscle-trapezius-descending'],
+      conditions: 'Rögzített fej és nyak mellett, ha a felső rész a vállcsúcsot és a kulcscsont laterális végét emeli – pl. teher tartásakor, vállvonogatáskor, vagy karemeléskor a lapocka rotációjának részeként.',
+      claims: [
+        { text: 'A felső rész a kulcscsont laterális harmadának hátsó szélén tapad: rögzített fej mellett a vállcsúcsot – a kulcscsont laterális végével együtt – emeli.', evidence: 'anatomical-fact', sourceIds: [G] },
+        { text: 'Karemeléskor a kulcscsont a szegycsont–kulcscsonti ízületben emelkedik, hátrahúzódik és hátrafelé forog.', evidence: 'documented-observation', sourceIds: ['ludewig-2009'] }
+      ]
+    },
+    {
+      movementId: 'scapular-elevation',
+      moving: 'A lapocka, és vele a kulcscsont laterális vége (a vállöv), felfelé.',
+      relativeTo: 'A mellkashoz képest; a kulcscsont a szegycsonthoz képest emelkedik (SC ízület), a lapocka a vállcsúcs–kulcscsonti kapcsolaton át követi.',
+      jointIds: ['joint-scapulothoracic', 'joint-sternoclavicular', 'joint-acromioclavicular'],
+      regionIds: ['muscle-trapezius-descending'],
+      conditions: 'Rögzített fej és nyak mellett. Ha a vállöv rögzített, ugyanez a rész a fejet és a nyakat mozgatja (lásd: Fej és nyak).',
+      claims: [
+        { text: 'A felső rész rögzített fej mellett a vállcsúcsot emeli, mint teher tartásakor.', evidence: 'anatomical-fact', sourceIds: [G] },
+        { text: 'Megkülönböztetés: a felső rész a kulcscsonton és a vállcsúcson keresztül emeli a vállövet; a lapocka felső szögét a lapockaemelő izom emeli.', evidence: 'anatomical-fact', sourceIds: [G] },
+        { text: 'A rombuszizmok a lapocka alsó szögét hátra és felfelé húzzák, ezért az emelésben segítők lehetnek.', evidence: 'anatomical-fact', sourceIds: [G] }
+      ]
+    },
+    {
+      movementId: 'scapular-retraction',
+      moving: 'A lapocka a mellkasfal mentén a gerinc felé; vele a kulcscsont laterális vége hátrafelé.',
+      relativeTo: 'A mellkashoz képest; a kulcscsont a szegycsont–kulcscsonti ízületben hátrahúzódik.',
+      jointIds: ['joint-scapulothoracic', 'joint-sternoclavicular', 'joint-acromioclavicular'],
+      regionIds: ['muscle-trapezius-transverse', 'muscle-trapezius-ascending'],
+      conditions: 'Pl. a vállak hátrahúzásakor, vagy ha egy erő (kábel, súly) a vállat előre húzza és ezzel szemben kell tartani.',
+      claims: [
+        { text: 'A teljes csuklyásizom a lapockát hátrahúzza, és a vállat hátrafeszíti.', evidence: 'anatomical-fact', sourceIds: [G] },
+        { text: 'A rombuszizmok a csuklyásizom középső és alsó rostjaival együtt húzzák hátra a lapockát.', evidence: 'anatomical-fact', sourceIds: [G] },
+        { text: 'A középső rész rostjai közel vízszintesen futnak, ezért húzásuk iránya a retrakcióval esik egybe.', evidence: 'educational-model', sourceIds: [G, NEU] }
+      ]
+    },
+    {
+      movementId: 'scapular-depression',
+      moving: 'A lapocka (és vele a vállöv) lefelé a mellkasfal mentén.',
+      relativeTo: 'A mellkashoz képest; a kulcscsont a szegycsont–kulcscsonti ízületben süllyed.',
+      jointIds: ['joint-scapulothoracic', 'joint-sternoclavicular'],
+      regionIds: ['muscle-trapezius-ascending'],
+      conditions:
+        'Akkor dolgozik a süllyesztők ellenében ható erővel szemben, ha a vállövet egy erő felfelé tolja vagy húzza – pl. támaszban (a testsúly a vállakat a fül felé tolja) vagy függeszkedésben –, illetve emelt helyzetből a vállöv aktív lehúzásakor. Terhelés nélküli álló helyzetben a vállöv leengedését a gravitáció is létrehozhatja.',
+      claims: [
+        { text: 'Az alsó rész segít a lapocka süllyesztésében.', evidence: 'anatomical-fact', sourceIds: [G, SPT] },
+        { text: 'A fenti testhelyzetek szemléltető példák: hogy az alsó rész egy adott helyzetben mennyire aktív, azt nem mértük.', evidence: 'educational-model', sourceIds: [NEU] }
+      ]
+    },
+    {
+      movementId: 'scapular-upward-rotation',
+      moving: 'A lapocka úgy fordul, hogy az ízületi árok felfelé néz, az alsó szög oldalra-előre mozdul, a vállcsúcs emelkedik.',
+      relativeTo: 'A mellkashoz képest. Közben a kulcscsont a szegycsont–kulcscsonti ízületben emelkedik és hátrahúzódik, a lapocka a vállcsúcs–kulcscsonti ízületben a kulcscsonthoz képest is fordul.',
+      jointIds: ['joint-scapulothoracic', 'joint-sternoclavicular', 'joint-acromioclavicular'],
+      regionIds: ['muscle-trapezius-descending', 'muscle-trapezius-ascending'],
+      conditions: 'Elsősorban a kar emelésekor (hajlítás, távolítás), különösen vállmagasság fölött, amikor a lapocka rotációja teszi lehetővé a további emelést.',
+      claims: [
+        { text: 'A felső rész a kulcscsont laterális harmadát és a vállcsúcsot húzza felfelé: a kulcscsont az SC ízületben emelkedik, a vállcsúcs vele együtt mozdul – így a felső rész a kulcscsonton keresztül járul hozzá a forgáshoz.', evidence: 'educational-model', sourceIds: [NEU, G] },
+        { text: 'Az alsó rész a lapockatövis mediális végét húzza lefelé és befelé, így a lapocka mediális része lejjebb kerül – ez közvetlenül a lapockán hat.', evidence: 'educational-model', sourceIds: [NEU, G] },
+        { text: 'Az elülső fűrészizom alsó, erősebb rostjai az alsó szöget viszik előre, és a csuklyásizommal együtt fordítják a lapockát a szegycsont–kulcscsonti ízület körül, így emelik a vállcsúcsot.', evidence: 'anatomical-fact', sourceIds: [G] },
+        { text: 'A három húzás együtt erőpárként fordítja a lapockát; a modell a jellemző irányokat mutatja, nem mért izomaktivitást.', evidence: 'educational-model', sourceIds: [NEU] },
+        {
+          text: 'A középső rész szerepét a források eltérően írják le: Gray (1918) a középső és az alsó rostokat egyaránt a lapocka rotálójának tartja, a modern kineziológiai leírás inkább a retrakciót és a lapocka mellkasfalon tartását emeli ki. Ellenőrzött oldalszám hiányában ezt nem részletezzük.',
+          evidence: 'educational-model',
+          sourceIds: [G, NEU]
+        }
+      ]
+    }
+  ],
   roles: [
+    {
+      movementId: 'clavicular-elevation',
+      role: 'agonist',
+      structureIds: ['muscle-trapezius-descending'],
+      note: 'A kulcscsont laterális harmadán tapad: a kulcscsontot a szegycsont–kulcscsonti ízületben emeli. Szemléltető szerepkiosztás.',
+      evidence: 'educational-model',
+      sourceIds: [G, NEU]
+    },
+    {
+      movementId: 'clavicular-elevation',
+      role: 'antagonist',
+      structureIds: ['muscle-subclavius'],
+      note: 'A kulcscsontot süllyeszti és rögzíti (a címke a nyomaték irányát jelöli).',
+      evidence: 'educational-model',
+      sourceIds: ['statpearls-pectoral', NEU]
+    },
     {
       movementId: 'scapular-elevation',
       role: 'agonist',
       structureIds: ['muscle-trapezius-descending', 'muscle-levator-scapulae'],
-      note: 'A felső rész a vállcsúcsot és a kulcscsont laterális végét emeli; a lapockaemelő izom a lapocka felső szögét.',
-      evidence: 'anatomical-fact',
+      note: 'A felső rész a vállcsúcsot és a kulcscsont laterális végét emeli; a lapockaemelő izom a lapocka felső szögét. Szemléltető szerepkiosztás, rögzített fej mellett.',
+      evidence: 'educational-model',
       sourceIds: [G, NEU]
+    },
+    {
+      movementId: 'scapular-elevation',
+      role: 'synergist',
+      structureIds: ['muscle-rhomboids'],
+      note: 'Az alsó szöget hátra és felfelé húzzák (Gray 1918).',
+      evidence: 'educational-model',
+      sourceIds: [G]
     },
     {
       movementId: 'scapular-elevation',
       role: 'antagonist',
       structureIds: ['muscle-trapezius-ascending', 'muscle-pectoralis-minor', 'muscle-latissimus-dorsi', 'muscle-subclavius'],
-      note: 'A vállöv süllyesztői; a széles hátizom a felkarcsonton keresztül hat.',
+      note: 'A vállöv süllyesztői; a széles hátizom a felkarcsonton, a kulcscsont alatti izom a kulcscsonton keresztül hat. A címke a nyomaték irányát jelöli.',
       evidence: 'educational-model',
       sourceIds: [NEU]
     },
@@ -279,7 +394,8 @@ export const trapezius: Muscle = {
       movementId: 'scapular-retraction',
       role: 'agonist',
       structureIds: ['muscle-trapezius-transverse', 'muscle-rhomboids'],
-      evidence: 'anatomical-fact',
+      note: 'Szemléltető szerepkiosztás: a középső rész közel vízszintes rostjai és a rombuszizmok a lapockát a gerinc felé húzzák.',
+      evidence: 'educational-model',
       sourceIds: [G, NEU]
     },
     {
@@ -287,45 +403,63 @@ export const trapezius: Muscle = {
       role: 'synergist',
       structureIds: ['muscle-trapezius-ascending'],
       note: 'Gray (1918) szerint a középső és az alsó rész a rombuszizmokkal együtt húzza hátra a lapockát.',
-      evidence: 'anatomical-fact',
+      evidence: 'educational-model',
       sourceIds: [G]
     },
     {
       movementId: 'scapular-retraction',
       role: 'antagonist',
       structureIds: ['muscle-serratus-anterior', 'muscle-pectoralis-minor'],
-      evidence: 'anatomical-fact',
+      note: 'A lapocka protraktorai (a címke a nyomaték irányát jelöli).',
+      evidence: 'educational-model',
       sourceIds: [NEU]
     },
     {
       movementId: 'scapular-depression',
       role: 'agonist',
-      structureIds: ['muscle-trapezius-ascending', 'muscle-pectoralis-minor', 'muscle-latissimus-dorsi'],
-      note: 'Az alsó rész a lapockatövis mediális végét, a kis mellizom a hollócsőrnyúlványt húzza lefelé; a széles hátizom a felkarcsonton keresztül hat. A sorrend a szemléltetett helyzetre vonatkozik.',
+      structureIds: ['muscle-trapezius-ascending', 'muscle-pectoralis-minor'],
+      note: 'Szemléltetett helyzet: a vállöv lehúzása olyan erővel szemben, amely felfelé tolja vagy húzza (pl. támasz, függeszkedés). Az alsó rész a lapockatövis mediális végét, a kis mellizom a hollócsőrnyúlványt húzza lefelé.',
       evidence: 'educational-model',
       sourceIds: [G, NEU]
     },
     {
       movementId: 'scapular-depression',
+      role: 'synergist',
+      structureIds: ['muscle-latissimus-dorsi', 'muscle-subclavius'],
+      note: 'A széles hátizom a felkarcsonton, a kulcscsont alatti izom a kulcscsonton keresztül segítheti a vállöv süllyesztését.',
+      evidence: 'educational-model',
+      sourceIds: [NEU, 'statpearls-pectoral']
+    },
+    {
+      movementId: 'scapular-depression',
       role: 'antagonist',
       structureIds: ['muscle-trapezius-descending', 'muscle-levator-scapulae'],
-      evidence: 'anatomical-fact',
+      note: 'A vállöv emelői (a címke a nyomaték irányát jelöli).',
+      evidence: 'educational-model',
       sourceIds: [NEU]
     },
     {
       movementId: 'scapular-upward-rotation',
       role: 'agonist',
       structureIds: ['muscle-trapezius-descending', 'muscle-trapezius-ascending', 'muscle-serratus-anterior'],
-      note: 'Erőpár: a felső rész a vállcsúcsot emeli, az alsó rész a tövis mediális végét húzza lefelé, az elülső fűrészizom az alsó szöget viszi oldalra-előre. A középső rész Gray (1918) szerint szintén hozzájárul.',
+      note: 'Erőpár, karemelés közben: a felső rész a kulcscsonton és a vállcsúcson keresztül emel, az alsó rész a tövis mediális végét húzza lefelé, az elülső fűrészizom az alsó szöget viszi előre-oldalra. Szemléltető szerepkiosztás.',
       evidence: 'educational-model',
       sourceIds: [NEU, G]
     },
     {
       movementId: 'scapular-upward-rotation',
+      role: 'synergist',
+      structureIds: ['muscle-trapezius-transverse'],
+      note: 'Forráskülönbség: Gray (1918) szerint a középső rostok is rotálják a lapockát; a modern kineziológiai leírás inkább stabilizáló szerepet ír le.',
+      evidence: 'educational-model',
+      sourceIds: [G, NEU]
+    },
+    {
+      movementId: 'scapular-upward-rotation',
       role: 'antagonist',
       structureIds: ['muscle-rhomboids', 'muscle-levator-scapulae', 'muscle-pectoralis-minor'],
-      note: 'A lapocka lefelé rotálói (a címke a nyomaték irányát jelöli).',
-      evidence: 'anatomical-fact',
+      note: 'A lapocka lefelé rotálói (a címke a nyomaték irányát jelöli, nem biztos aktivitást).',
+      evidence: 'educational-model',
       sourceIds: [NEU]
     }
   ],
@@ -345,7 +479,7 @@ export const trapezius: Muscle = {
     { text: 'Vérellátás: leggyakrabban főként a nyaki haránt artériából (a. transversa cervicis), a felső részhez a lapocka dorzális artériájából, a mélyebb részekhez hátsó bordaközi ágakból is.', evidence: 'anatomical-fact', sourceIds: [SPT] },
     { text: 'Változatok: a háti tövisnyúlványokról való eredés gyakran kisebb, az alsók hiányozhatnak; a nyakszirti eredés hiányozhat; a kulcscsonti tapadás a kulcscsont közepéig is érhet. Ritkán az izom egésze vagy egy része hiányzik.', evidence: 'documented-observation', sourceIds: [G, SPT] }
   ],
-  sourceIds: ['fipat-ta2', G, SPT, 'moore-coa', 'grays-anatomy', NEU, 'ludewig-2009'],
-  motionIds: [],
-  exerciseIds: []
+  sourceIds: ['fipat-ta2', G, SPT, 'statpearls-sc-joint', 'statpearls-pectoral', 'moore-coa', 'grays-anatomy', NEU, 'ludewig-2009'],
+  motionIds: ['trap-elevation', 'trap-retraction', 'trap-depression', 'trap-upward-rotation'],
+  exerciseIds: ['dumbbell-shrug', 'chest-supported-row', 'prone-y-raise', 'wall-slide']
 };

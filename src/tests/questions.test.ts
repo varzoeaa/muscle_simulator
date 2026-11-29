@@ -85,3 +85,76 @@ describe('Elülső fűrészizom – feladatbank', () => {
       .forEach((x) => x.correctStructureIds.forEach((id) => expect(x.selectableStructureIds, x.id).toContain(id)));
   });
 });
+
+describe('Csuklyásizom – feladatbank', () => {
+  const M = 'muscle-trapezius';
+  const PARTS = ['muscle-trapezius-descending', 'muscle-trapezius-transverse', 'muscle-trapezius-ascending'];
+
+  it('minden témakörben legalább négy feladat van, összesen legalább 50, és legalább 12 tanulókártya', () => {
+    const pool = questions.filter((q) => q.muscleId === M);
+    expect(pool.length).toBeGreaterThanOrEqual(50);
+    (Object.keys(topicLabels) as QuestionTopic[]).forEach((t) => expect(pool.filter((q) => q.topic === t).length, t).toBeGreaterThanOrEqual(4));
+    expect(flashcards.filter((f) => f.muscleId === M).length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('az ábrás feladatok hátulnézetben vannak, a helyes válasz kattintható, és az izom bármely része elfogadott', () => {
+    const diagrams = questions.filter((x): x is Extract<StudyQuestion, { type: 'diagram-identify' }> => x.type === 'diagram-identify' && x.muscleId === M);
+    expect(diagrams.length).toBeGreaterThanOrEqual(8);
+    diagrams.forEach((x) => {
+      expect(x.viewId, x.id).toBe('posterior');
+      x.correctStructureIds.forEach((id) => expect(x.selectableStructureIds, x.id).toContain(id));
+    });
+    const q = diagrams.find((x) => x.id === 'q-tr-diagram-posterior')!;
+    PARTS.forEach((id) => expect(gradeAnswer(q, { type: 'diagram-identify', structureId: id }), id).toBe(true));
+    expect(gradeAnswer(q, { type: 'diagram-identify', structureId: 'muscle-latissimus-dorsi' })).toBe(false);
+    // A tapadásnál a felkarcsont zavaró elem, nem helyes válasz.
+    const ins = diagrams.find((x) => x.id === 'q-tr-diagram-insertion')!;
+    expect(ins.selectableStructureIds).toContain('bone-humerus');
+    expect(ins.correctStructureIds).not.toContain('bone-humerus');
+  });
+
+  it('az EMG-re hivatkozó feladatok a vizsgálat forrását adják meg, és nem állítanak izolációt', () => {
+    const pool = [...questions.filter((q) => q.muscleId === M), ...flashcards.filter((f) => f.muscleId === M)];
+    const text = (q: (typeof pool)[number]) => JSON.stringify(q);
+    pool.filter((q) => /EMG/.test(text(q))).forEach((q) => expect(q.sourceIds.some((s) => s === 'ekstrom-2003' || s === 'hardwick-2006'), q.id).toBe(true));
+    // A Hardwick-vizsgálatból nem tanítunk csuklyásizom-adatot.
+    const hw = questions.find((q) => q.id === 'q-tr-ex-hardwick')!;
+    expect(hw.type === 'multiple-choice' && hw.options[0]!.text).toMatch(/elülső fűrészizom/);
+    const iso = questions.find((q) => q.id === 'q-tr-ex-isolation')!;
+    expect(iso.type === 'multiple-choice' && iso.options.find((o) => o.id === iso.correctOptionId)!.text).toMatch(/^Nem/);
+  });
+});
+
+describe('Lapockaemelő izom – feladatbank', () => {
+  const M = 'muscle-levator-scapulae';
+
+  it('minden témakörben legalább négy feladat van, összesen legalább 50, és legalább 12 tanulókártya', () => {
+    const pool = questions.filter((q) => q.muscleId === M);
+    expect(pool.length).toBeGreaterThanOrEqual(50);
+    (Object.keys(topicLabels) as QuestionTopic[]).forEach((t) => expect(pool.filter((q) => q.topic === t).length, t).toBeGreaterThanOrEqual(4));
+    expect(flashcards.filter((f) => f.muscleId === M).length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('az ábrás feladatok hátulnézetben vannak, a helyes válasz kattintható; a tapadásnál a felkarcsont csak zavaró elem', () => {
+    const diagrams = questions.filter((x): x is Extract<StudyQuestion, { type: 'diagram-identify' }> => x.type === 'diagram-identify' && x.muscleId === M);
+    expect(diagrams.length).toBeGreaterThanOrEqual(6);
+    diagrams.forEach((x) => {
+      expect(x.viewId, x.id).toBe('posterior');
+      x.correctStructureIds.forEach((id) => expect(x.selectableStructureIds, x.id).toContain(id));
+    });
+    const q = diagrams.find((x) => x.id === 'q-ls-diagram-posterior')!;
+    expect(gradeAnswer(q, { type: 'diagram-identify', structureId: M })).toBe(true);
+    expect(gradeAnswer(q, { type: 'diagram-identify', structureId: 'muscle-rhomboids' })).toBe(false);
+    const ins = diagrams.find((x) => x.id === 'q-ls-diagram-insertion')!;
+    expect(ins.correctStructureIds).toEqual(['bone-scapula']);
+    expect(ins.selectableStructureIds).toContain('bone-humerus');
+  });
+
+  it('nincs EMG-re hivatkozó feladat; a beidegzésnél mindkét forrás szerepel', () => {
+    const pool = [...questions.filter((q) => q.muscleId === M), ...flashcards.filter((f) => f.muscleId === M)];
+    pool.forEach((q) => expect(JSON.stringify(q), q.id).not.toMatch(/EMG-aktivitás(a|t)? (volt|adta|mérték)/));
+    const innerv = pool.filter((q) => q.topic === 'innervation').flatMap((q) => q.sourceIds);
+    expect(innerv).toContain('grays-1918');
+    expect(innerv).toContain('statpearls-levator-scapulae');
+  });
+});

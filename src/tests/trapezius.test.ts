@@ -13,8 +13,8 @@ describe('Csuklyásizom – anatómiai adatlap', () => {
     expect(muscleBySlug('csuklyasizom')?.id).toBe('muscle-trapezius');
     expect(m.defaultViewId).toBe('posterior');
     expect(m.atlasViewIds).toEqual(['posterior']);
-    expect(m.motionIds).toEqual([]);
-    expect(m.exerciseIds).toEqual([]);
+    expect(m.motionIds).toEqual(['trap-elevation', 'trap-retraction', 'trap-depression', 'trap-upward-rotation']);
+    expect(m.exerciseIds).toEqual(['dumbbell-shrug', 'chest-supported-row', 'prone-y-raise', 'wall-slide']);
   });
 
   it('három régiója van FIPAT-névvel, rostiránnyal, eredéssel és tapadással', () => {
@@ -68,11 +68,11 @@ describe('Csuklyásizom – anatómiai adatlap', () => {
 });
 
 describe('Felületes hátizmok – kezdőoldal és kapcsolódó modulok', () => {
-  it('a szekció a megadott sorrendben mutatja a négy izmot; a csuklyásizmon kívül fejlesztés alatt', () => {
+  it('a szekció a megadott sorrendben mutatja a négy izmot; a csuklyásizom és a lapockaemelő izom elérhető, a többi fejlesztés alatt', () => {
     const back = muscleSections.find((s) => s.id === 'superficial-back')!;
     expect(back.title).toBe('Felületes hátizmok');
     expect(back.muscleIds).toEqual(['muscle-trapezius', 'muscle-levator-scapulae', 'muscle-rhomboids', 'muscle-latissimus-dorsi']);
-    expect(back.muscleIds.map((id) => muscleById(id)!.status)).toEqual(['available', 'planned', 'planned', 'planned']);
+    expect(back.muscleIds.map((id) => muscleById(id)!.status)).toEqual(['available', 'available', 'planned', 'planned']);
     expect(muscleById('muscle-rhomboids')!.memberIds).toEqual(['muscle-rhomboid-minor', 'muscle-rhomboid-major']);
     back.muscleIds.forEach((id) => expect(viewGeometries.posterior!.muscles.some((s) => s.structureId === id || s.structureId.startsWith(`${id}-`)), id).toBe(true));
   });
@@ -84,5 +84,44 @@ describe('Felületes hátizmok – kezdőoldal és kapcsolódó modulok', () => 
     ].filter((id) => id.startsWith('muscle-trapezius'));
     expect(refs.length).toBeGreaterThan(5);
     refs.forEach((id) => expect(structureById(id), id).toBeDefined());
+  });
+});
+
+describe('Csuklyásizom – ízületi mozgások és szerepek', () => {
+  const m = muscleById('muscle-trapezius')!;
+  const regionIds = m.regions.map((r) => r.id);
+
+  it('a négy fő vállövi mozgás (és a kulcscsont emelése) részletesen ki van dolgozva', async () => {
+    const { jointById, movementById } = await import('../data/joints/joints');
+    const ids = (m.movementDetails ?? []).map((d) => d.movementId);
+    expect(ids).toEqual(expect.arrayContaining(['clavicular-elevation', 'scapular-elevation', 'scapular-retraction', 'scapular-depression', 'scapular-upward-rotation']));
+    m.movementDetails!.forEach((d) => {
+      expect(movementById(d.movementId), d.movementId).toBeDefined();
+      d.jointIds.forEach((id) => expect(jointById(id), id).toBeDefined());
+      d.regionIds.forEach((id) => expect(regionIds, `${d.movementId}: ${id}`).toContain(id));
+      expect(d.moving.length && d.relativeTo.length && d.conditions.length, d.movementId).toBeTruthy();
+      d.claims.flatMap((c) => c.sourceIds).forEach((id) => {
+        expect(sourceById(id), id).toBeDefined();
+        expect(m.sourceIds, id).toContain(id);
+      });
+    });
+    const up = m.movementDetails!.find((d) => d.movementId === 'scapular-upward-rotation')!;
+    expect(up.regionIds).toEqual(['muscle-trapezius-descending', 'muscle-trapezius-ascending']);
+    expect(up.claims.map((c) => c.text).join(' ')).toMatch(/kulcscsonton keresztül/);
+  });
+
+  it('a szerepkiosztás oktatási modell, vállízületi (glenohumerális) mozgás nem szerepel benne', () => {
+    m.roles.forEach((r) => {
+      expect(r.evidence, r.movementId).toBe('educational-model');
+      expect(r.movementId.startsWith('shoulder-'), r.movementId).toBe(false);
+    });
+    const gh = m.jointNotes?.['joint-glenohumeral'];
+    expect(Array.isArray(gh) && gh[0]!.text).toMatch(/Közvetett/);
+  });
+
+  it('mindhárom régióhoz tartozik mozgásonkénti szerep, és a szerepek mozgásai a részletes listában vannak', () => {
+    regionIds.forEach((id) => expect(m.roles.some((r) => r.structureIds.includes(id)), id).toBe(true));
+    const detailed = new Set(m.movementDetails!.map((d) => d.movementId));
+    m.roles.forEach((r) => expect(detailed.has(r.movementId), r.movementId).toBe(true));
   });
 });
